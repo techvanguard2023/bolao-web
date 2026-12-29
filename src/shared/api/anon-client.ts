@@ -1,13 +1,6 @@
 import "server-only";
+import { getApiBaseUrl } from "@/shared/config/api-base-url";
 import { ApiError, extractErrorMessage } from "./api-error";
-
-function getApiBaseUrl(): string {
-  const baseUrl = process.env.API_BASE_URL;
-  if (!baseUrl) {
-    throw new Error("API_BASE_URL não está configurada no ambiente.");
-  }
-  return baseUrl;
-}
 
 /**
  * Cliente HTTP para chamadas sem autenticação prévia (login, registro),

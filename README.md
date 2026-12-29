@@ -8,8 +8,7 @@ Laravel com autenticação via Sanctum (Bearer token).
 
 ```bash
 npm install
-cp .env.example .env.local
-# edite .env.local se a API Laravel não estiver em http://localhost/api
+# edite API_BASE_URL_LOCAL no .env se a API Laravel não estiver em http://localhost/api
 npm run dev
 ```
 
@@ -18,9 +17,14 @@ autenticação (ver `src/middleware.ts`).
 
 ## Variáveis de ambiente
 
-- `API_BASE_URL`: URL base da API Laravel (ex: `http://localhost/api`).
-  Usada apenas no servidor (Server Components, Route Handlers e Server
-  Actions) — nunca é exposta ao navegador.
+Ficam em um único arquivo `.env`, versionado e sem segredos:
+
+- `API_BASE_URL_LOCAL`: API Laravel usada em `npm run dev`.
+- `API_BASE_URL_PROD`: API Laravel usada no site publicado.
+
+A escolha é automática (`src/shared/config/api-base-url.ts`). As duas são usadas
+apenas no servidor (Server Components, Route Handlers e Server Actions) — nunca
+são expostas ao navegador.
 
 ## Autenticação
 
@@ -76,7 +80,7 @@ Super Sete, +Milionária e Federal — ver `src/shared/config/modalidades.ts`.
 - Este projeto foi criado sem acesso à rede: `node_modules` não existe e o
   build/lint/dev nunca foram executados. Rode `npm install` e confira os
   tipos (`npm run build`) antes de usar em produção.
-- A API Laravel (`API_BASE_URL`) é assumida conforme o contrato descrito no
+- A API Laravel (`API_BASE_URL_LOCAL` e `API_BASE_URL_PROD`) é assumida conforme o contrato descrito no
   pedido original; ajuste os tipos em `entities/*/model/types.ts` caso o
   backend real retorne um formato diferente.
 - Upload de avatar, recuperação de senha e outras telas de conta não fazem

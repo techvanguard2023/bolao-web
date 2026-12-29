@@ -1,17 +1,10 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { getApiBaseUrl } from "@/shared/config/api-base-url";
 import { SESSION_COOKIE_NAME } from "@/shared/config/constants";
 import { ApiError, extractErrorMessage } from "./api-error";
 
 export { SESSION_COOKIE_NAME };
-
-function getApiBaseUrl(): string {
-  const baseUrl = process.env.API_BASE_URL;
-  if (!baseUrl) {
-    throw new Error("API_BASE_URL não está configurada no ambiente.");
-  }
-  return baseUrl;
-}
 
 /**
  * Cliente HTTP para uso em Server Components, Route Handlers e Server Actions.
