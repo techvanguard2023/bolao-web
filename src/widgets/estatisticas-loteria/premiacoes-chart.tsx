@@ -1,42 +1,62 @@
 "use client";
 
 import { Bar, BarChart, LabelList, XAxis, YAxis } from "recharts";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from "@/shared/ui/chart";
-import { formatarMoeda, formatarMoedaCompacta } from "@/shared/lib/formatar-moeda";
-import type { NumeroEstatistica, PremiacaoConcurso } from "@/entities/loteria/model/types";
+import { formatarMoeda, formatarMoedaCompacta, formatarMoedaPorExtenso } from "@/shared/lib/formatar-moeda";
+import type { EstatisticasLoteria, PremiacaoConcurso } from "@/entities/loteria/model/types";
 import { TabelaDoGrafico } from "./tabela-do-grafico";
-
-const TAMANHO_DO_RANKING = 10;
 
 const configPremiacoes = {
   total_premios: { label: "Total pago", color: "hsl(var(--primary))" },
 } satisfies ChartConfig;
 
-const configAtrasados = {
-  atraso: { label: "Concursos sem sair", color: "hsl(var(--primary))" },
-} satisfies ChartConfig;
-
-export function PremiacoesChart({ premiacoes }: { premiacoes: PremiacaoConcurso[] }) {
+export function PremiacoesChart({ estatisticas }: { estatisticas: EstatisticasLoteria }) {
+  const {
+    maiores_premiacoes: premiacoes,
+    maior_premio: maiorPremio,
+    percentual_com_ganhador: comGanhador,
+  } = estatisticas;
   const dados = premiacoes.map((item) => ({
     ...item,
     rotulo: `${item.concurso}${item.data ? ` (${item.data.slice(0, 4)})` : ""}`,
   }));
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Concursos que mais pagaram</CardTitle>
-        <CardDescription>
+    <section
+      className="painel grid gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]"
+      aria-labelledby="titulo-premiacoes"
+    >
+      <div>
+        <h2 id="titulo-premiacoes" className="font-titulo text-3xl font-bold">
+          Concursos que mais pagaram
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
           Soma dos prêmios de todas as faixas, em valores da época, sem corrigir a inflação.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+        </p>
+        {maiorPremio ? (
+          <p className="mt-6">
+            O maior prêmio para uma única aposta foi de{" "}
+            <strong className="font-titulo text-lg font-bold">
+              {formatarMoedaPorExtenso(maiorPremio.premio_por_aposta)}
+            </strong>
+            , no concurso {maiorPremio.concurso}.
+          </p>
+        ) : null}
+        {comGanhador !== null ? (
+          <p className="mt-3">
+            <strong className="font-titulo text-lg font-bold">
+              {comGanhador.toLocaleString("pt-BR")}%
+            </strong>{" "}
+            dos concursos tiveram ganhador do prêmio principal. Nos demais, ele acumulou.
+          </p>
+        ) : null}
+      </div>
+      <div className="min-w-0">
         {dados.length === 0 ? (
           <p className="text-sm text-muted-foreground">Sem valores de prêmio neste período.</p>
         ) : (
@@ -44,7 +64,7 @@ export function PremiacoesChart({ premiacoes }: { premiacoes: PremiacaoConcurso[
             <ChartContainer config={configPremiacoes} className="aspect-auto h-80 w-full">
               <BarChart data={dados} layout="vertical" margin={{ right: 76 }} accessibilityLayer>
                 <XAxis type="number" hide />
-                <YAxis type="category" dataKey="rotulo" tickLine={false} axisLine={false} width={84} interval={0} />
+                <YAxis type="category" dataKey="rotulo" tickLine={false} axisLine={false} width={96} interval={0} />
                 <ChartTooltip
                   content={
                     <ChartTooltipContent
@@ -58,8 +78,8 @@ export function PremiacoesChart({ premiacoes }: { premiacoes: PremiacaoConcurso[
                 <Bar
                   dataKey="total_premios"
                   fill="var(--color-total_premios)"
-                  maxBarSize={20}
-                  radius={[0, 4, 4, 0]}
+                  maxBarSize={18}
+                  radius={[0, 6, 6, 0]}
                   isAnimationActive={false}
                 >
                   <LabelList
@@ -83,8 +103,8 @@ export function PremiacoesChart({ premiacoes }: { premiacoes: PremiacaoConcurso[
             />
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -99,46 +119,5 @@ function DetalhePremiacao({ premiacao }: { premiacao: PremiacaoConcurso }) {
           : "Prêmio principal acumulou"}
       </span>
     </div>
-  );
-}
-
-export function AtrasadosChart({ numeros }: { numeros: NumeroEstatistica[] }) {
-  const atrasados = [...numeros].sort((a, b) => b.atraso - a.atraso).slice(0, TAMANHO_DO_RANKING);
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Números há mais tempo sem sair</CardTitle>
-        <CardDescription>
-          Quantos concursos seguidos cada número ficou de fora, contando até o último sorteio.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={configAtrasados} className="aspect-auto h-80 w-full">
-          <BarChart data={atrasados} layout="vertical" margin={{ right: 40 }} accessibilityLayer>
-            <XAxis type="number" hide />
-            <YAxis type="category" dataKey="numero" tickLine={false} axisLine={false} width={32} interval={0} />
-            <ChartTooltip
-              content={
-                <ChartTooltipContent className="min-w-44" labelFormatter={(_, itens) => `Número ${itens[0]?.payload.numero}`} />
-              }
-            />
-            <Bar
-              dataKey="atraso"
-              fill="var(--color-atraso)"
-              maxBarSize={20}
-              radius={[0, 4, 4, 0]}
-              isAnimationActive={false}
-            >
-              <LabelList dataKey="atraso" position="right" className="fill-foreground" />
-            </Bar>
-          </BarChart>
-        </ChartContainer>
-        <TabelaDoGrafico
-          colunas={["Número", "Concursos sem sair", "Vezes sorteado"]}
-          linhas={atrasados.map(({ numero, atraso, vezes }) => [numero, atraso, vezes])}
-        />
-      </CardContent>
-    </Card>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoutButton } from "@/features/auth-logout/ui/logout-button";
 import type { User } from "@/entities/user/model/types";
+import { Marca } from "@/shared/ui/marca";
 import { NavPrincipal } from "./nav-principal";
 
 type DashboardShellProps = {
@@ -11,20 +12,29 @@ type DashboardShellProps = {
 
 export function DashboardShell({ user, children }: DashboardShellProps) {
   return (
-    <div className="flex min-h-screen">
-      <aside className="flex w-64 flex-col justify-between border-r border-border bg-card p-4">
-        <div className="flex flex-col gap-6">
-          <Link href="/dashboard" className="text-lg font-bold">
-            Bolão Web
+    <div className="min-h-screen pb-28 sm:pb-16">
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-2 focus:font-semibold"
+      >
+        Pular para o conteúdo
+      </a>
+      <header className="bg-primary text-primary-foreground">
+        <div className="conteudo flex h-[4.5rem] items-center justify-between gap-4">
+          <Link
+            href="/dashboard"
+            className="rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
+            <Marca />
           </Link>
           <NavPrincipal />
+          <div className="flex min-w-0 items-center gap-3">
+            <p className="hidden max-w-40 truncate text-sm font-medium md:block">{user.name}</p>
+            <LogoutButton />
+          </div>
         </div>
-        <div className="flex flex-col gap-3 border-t border-border pt-4">
-          <p className="truncate text-sm text-muted-foreground">{user.name}</p>
-          <LogoutButton />
-        </div>
-      </aside>
-      <div className="flex-1 p-6">{children}</div>
+      </header>
+      <main id="conteudo">{children}</main>
     </div>
   );
 }

@@ -45,7 +45,7 @@ export function EditCotaDialog({ cota, nomeParticipante, onUpdated }: EditCotaDi
   return (
     <Dialog open={aberto} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline">
+        <Button size="sm" variant="ghost">
           <Pencil />
           Editar
         </Button>

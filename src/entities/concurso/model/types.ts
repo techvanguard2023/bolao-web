@@ -12,6 +12,10 @@ export type ConcursoEncerrado = {
   concurso: number;
   cota_base: number;
   total_arrecadado: number;
+  saldo_anterior: number;
+  /** Null nos concursos encerrados antes de o sistema controlar os gastos. */
+  total_gasto: number | null;
+  saldo: number | null;
   participantes: ParticipanteNoConcurso[];
   encerrado_em: string;
   resultado: ResultadoLoteria | null;

@@ -37,7 +37,11 @@ export function DeleteCotaDialog({ cota, nomeParticipante, onDeleted }: DeleteCo
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="destructive">
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+        >
           <Trash2 />
           Excluir
         </Button>

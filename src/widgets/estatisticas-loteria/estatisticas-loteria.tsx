@@ -3,14 +3,12 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { TriangleAlert } from "lucide-react";
-import { Label } from "@/shared/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import type { EstatisticasLoteria as Estatisticas } from "@/entities/loteria/model/types";
+import { getModalidade } from "@/shared/config/modalidades";
 import { cn } from "@/shared/lib/cn";
-import { MODALIDADES_COM_ESTATISTICAS, labelModalidade } from "@/shared/config/modalidades";
-import type { EstatisticasLoteria as Estatisticas, ResultadoLoteria } from "@/entities/loteria/model/types";
-import { FrequenciaChart } from "./frequencia-chart";
-import { AtrasadosChart, PremiacoesChart } from "./ranking-charts";
-import { ResumoLoteria } from "./resumo-loteria";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import { MapaDeNumeros } from "./mapa-de-numeros";
+import { PremiacoesChart } from "./premiacoes-chart";
 
 /** Com menos concursos que isto, contagem e média não dizem nada. */
 const MINIMO_DE_CONCURSOS = 30;
@@ -19,99 +17,75 @@ type EstatisticasLoteriaProps = {
   modalidade: string;
   ultimos: number | null;
   estatisticas: Estatisticas | null;
-  resultado: ResultadoLoteria | null;
 };
 
 export function EstatisticasLoteria({
   modalidade,
   ultimos,
   estatisticas: recebidas,
-  resultado,
 }: EstatisticasLoteriaProps) {
   const estatisticas =
     recebidas && recebidas.concursos >= MINIMO_DE_CONCURSOS ? recebidas : null;
+  const volante = getModalidade(modalidade)?.volante;
   const router = useRouter();
   const [carregando, startTransition] = useTransition();
 
-  function filtrar(novaModalidade: string, novoPeriodo: string): void {
-    const filtros = new URLSearchParams({ modalidade: novaModalidade });
-    if (novoPeriodo !== "todos") filtros.set("ultimos", novoPeriodo);
+  function filtrar(periodo: string): void {
+    const filtros = new URLSearchParams({ modalidade });
+    if (periodo !== "todos") filtros.set("ultimos", periodo);
     startTransition(() => router.replace(`/dashboard?${filtros}`, { scroll: false }));
   }
 
-  const periodo = ultimos?.toString() ?? "todos";
-
   return (
-    <section className="flex flex-col gap-4" aria-labelledby="titulo-estatisticas">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 id="titulo-estatisticas" className="text-xl font-bold">
-            Estatísticas da {labelModalidade(modalidade)}
-          </h2>
-          {estatisticas ? (
-            <p className="text-sm text-muted-foreground">{descreverBase(estatisticas)}</p>
-          ) : null}
-          {estatisticas && estatisticas.concursos_faltando > 0 ? (
-            <p className="flex items-center gap-1.5 text-sm font-medium">
-              <TriangleAlert className="h-4 w-4" />
-              Histórico incompleto: faltam{" "}
-              {estatisticas.concursos_faltando.toLocaleString("pt-BR")} concursos deste intervalo.
-            </p>
-          ) : null}
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="estatisticas_modalidade">Loteria</Label>
-            <Select value={modalidade} onValueChange={(valor) => filtrar(valor, periodo)}>
-              <SelectTrigger id="estatisticas_modalidade" className="w-44">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {MODALIDADES_COM_ESTATISTICAS.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+    <div
+      className={cn("flex flex-col gap-6 transition-opacity duration-150", carregando && "opacity-60")}
+      aria-busy={carregando}
+    >
+      <section className="painel p-5 sm:p-8" aria-labelledby="titulo-estatisticas">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 id="titulo-estatisticas" className="font-titulo text-3xl font-bold">
+              Mapa dos números
+            </h2>
+            {estatisticas ? (
+              <p className="mt-1 text-sm text-muted-foreground">{descreverBase(estatisticas)}</p>
+            ) : null}
+            {estatisticas && estatisticas.concursos_faltando > 0 ? (
+              <p className="mt-1 flex items-center gap-1.5 text-sm font-medium">
+                <TriangleAlert className="size-4 shrink-0" />
+                Histórico incompleto: faltam{" "}
+                {estatisticas.concursos_faltando.toLocaleString("pt-BR")} concursos deste intervalo.
+              </p>
+            ) : null}
           </div>
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="estatisticas_periodo">Período</Label>
-            <Select value={periodo} onValueChange={(valor) => filtrar(modalidade, valor)}>
-              <SelectTrigger id="estatisticas_periodo" className="w-52">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todos">Todo o histórico salvo</SelectItem>
-                <SelectItem value="100">Últimos 100 concursos</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <Select value={ultimos?.toString() ?? "todos"} onValueChange={filtrar}>
+            <SelectTrigger aria-label="Período" className="w-56">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todos">Todo o histórico salvo</SelectItem>
+              <SelectItem value="100">Últimos 100 concursos</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-      </div>
 
-      {estatisticas ? (
-        <div
-          className={cn("flex flex-col gap-4 transition-opacity", carregando && "opacity-50")}
-          aria-busy={carregando}
-        >
-          <ResumoLoteria estatisticas={estatisticas} resultado={resultado} />
-          <FrequenciaChart estatisticas={estatisticas} />
-          <div className="grid gap-4 lg:grid-cols-2">
-            <PremiacoesChart premiacoes={estatisticas.maiores_premiacoes} />
-            <AtrasadosChart numeros={estatisticas.numeros} />
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Cada sorteio é independente: um número que saiu muito, ou que está há tempos sem sair,
-            tem a mesma chance dos outros no próximo concurso.
+        {estatisticas && volante ? (
+          <>
+            <MapaDeNumeros estatisticas={estatisticas} volante={volante} />
+            <p className="mt-6 max-w-[70ch] text-sm text-muted-foreground">
+              Cada sorteio é independente: um número que saiu muito, ou que está há tempos sem sair,
+              tem a mesma chance dos outros no próximo concurso.
+            </p>
+          </>
+        ) : (
+          <p className="py-10 text-center text-muted-foreground">
+            Ainda não há concursos suficientes desta loteria importados para mostrar estatísticas.
           </p>
-        </div>
-      ) : (
-        <p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
-          Ainda não há concursos suficientes desta loteria importados para mostrar estatísticas.
-        </p>
-      )}
-    </section>
+        )}
+      </section>
+
+      {estatisticas ? <PremiacoesChart estatisticas={estatisticas} /> : null}
+    </div>
   );
 }
 

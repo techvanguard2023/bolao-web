@@ -8,8 +8,8 @@ type TabelaDoGraficoProps = {
 /** Os mesmos dados do gráfico em texto, para quem não consegue ler ou passar o mouse nele. */
 export function TabelaDoGrafico({ colunas, linhas }: TabelaDoGraficoProps) {
   return (
-    <details className="mt-3 text-sm">
-      <summary className="cursor-pointer text-muted-foreground">Ver em tabela</summary>
+    <details className="mt-1 text-sm">
+      <summary className="w-fit cursor-pointer rounded font-semibold text-primary underline-offset-4 hover:underline">Ver em tabela</summary>
       <div className="mt-2 max-h-72 overflow-y-auto">
         <Table>
           <TableHeader>

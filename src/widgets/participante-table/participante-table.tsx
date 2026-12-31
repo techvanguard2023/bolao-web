@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { SegurarParaRemover } from "@/shared/ui/segurar-para-remover";
+import { cn } from "@/shared/lib/cn";
 import { AddParticipanteForm } from "@/features/manage-participante/ui/add-participante-form";
 import { EditParticipanteDialog } from "@/features/manage-participante/ui/edit-participante-dialog";
 import { ImportarMembrosDialog } from "@/features/manage-whatsapp/ui/importar-membros-dialog";
@@ -20,6 +21,7 @@ export function ParticipanteTable({
   participantes: Participante[];
 }) {
   const [participantes, setParticipantes] = useState<Participante[]>(initialParticipantes);
+  const jaEstavam = useRef(new Set(initialParticipantes.map(({ id }) => id)));
   const { state, updateParticipante, deleteParticipante } = useManageParticipante(bolaoId);
 
   function handleCreated(participante: Participante): void {
@@ -46,12 +48,16 @@ export function ParticipanteTable({
     }
   }
 
+  const carregando = state.status === "loading";
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-64 flex-1">
-          <AddParticipanteForm bolaoId={bolaoId} onCreated={handleCreated} />
-        </div>
+    <section className="painel p-5 sm:p-6" aria-labelledby="titulo-participantes">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="titulo-participantes" className="font-titulo text-2xl font-bold">
+          {participantes.length === 0
+            ? "Participantes"
+            : `${participantes.length} ${participantes.length === 1 ? "participante" : "participantes"}`}
+        </h2>
         {temGrupo ? (
           <ImportarMembrosDialog
             bolaoId={bolaoId}
@@ -60,58 +66,58 @@ export function ParticipanteTable({
         ) : null}
       </div>
 
-      {state.status === "error" ? <p className="text-sm text-destructive">{state.error}</p> : null}
+      <AddParticipanteForm bolaoId={bolaoId} onCreated={handleCreated} />
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Nome</TableHead>
-            <TableHead>Telefone</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Ações</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {participantes.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={4} className="text-center text-muted-foreground">
-                Nenhum participante cadastrado ainda.
-              </TableCell>
-            </TableRow>
-          ) : (
-            participantes.map((participante) => (
-              <TableRow key={participante.id}>
-                <TableCell>{participante.nome}</TableCell>
-                <TableCell>{participante.telefone ?? "—"}</TableCell>
-                <TableCell>
-                  <Badge variant={participante.ativo ? "default" : "secondary"}>
-                    {participante.ativo ? "Ativo" : "Inativo"}
-                  </Badge>
-                </TableCell>
-                <TableCell className="flex justify-end gap-2 text-right">
-                  <EditParticipanteDialog participante={participante} onUpdated={handleUpdated} />
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleToggleAtivo(participante)}
-                    disabled={state.status === "loading"}
-                  >
-                    {participante.ativo ? "Desativar" : "Ativar"}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => handleDelete(participante.id)}
-                    disabled={state.status === "loading"}
-                  >
-                    Remover
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-    </div>
+      {state.status === "error" ? (
+        <p className="mt-4 text-sm font-medium text-destructive">{state.error}</p>
+      ) : null}
+
+      {participantes.length === 0 ? (
+        <p className="py-14 text-center text-muted-foreground">
+          Adicione a primeira pessoa pelo nome
+          {temGrupo ? " ou importe os membros do grupo do WhatsApp" : ""}.
+        </p>
+      ) : (
+        <ul className="mt-5 divide-y border-t">
+          {participantes.map((participante) => (
+            <li
+              key={participante.id}
+              className={cn(
+                "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3",
+                !jaEstavam.current.has(participante.id) && "linha-nova",
+              )}
+            >
+              <div className="min-w-0 flex-1 basis-52">
+                <p className="flex items-center gap-2 font-semibold">
+                  <span className={cn("truncate", !participante.ativo && "text-muted-foreground")}>
+                    {participante.nome}
+                  </span>
+                  {participante.ativo ? null : <Badge variant="secondary">Inativo</Badge>}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {participante.telefone ?? "Sem telefone"}
+                </p>
+              </div>
+              <div className="-ml-3 flex flex-wrap items-center gap-1 sm:ml-0">
+                <EditParticipanteDialog participante={participante} onUpdated={handleUpdated} />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => void handleToggleAtivo(participante)}
+                  disabled={carregando}
+                >
+                  {participante.ativo ? "Desativar" : "Ativar"}
+                </Button>
+                <SegurarParaRemover
+                  alvo={participante.nome}
+                  onRemover={() => void handleDelete(participante.id)}
+                  disabled={carregando}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

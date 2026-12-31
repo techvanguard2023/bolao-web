@@ -32,17 +32,19 @@ export function AddParticipanteForm({ bolaoId, onCreated }: AddParticipanteFormP
   return (
     <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-2">
       <Input
+        aria-label="Nome do participante"
         placeholder="Nome do participante"
         value={nome}
         onChange={(event) => setNome(event.target.value)}
         required
-        className="max-w-xs"
+        className="sm:max-w-xs"
       />
       <Input
+        aria-label="Telefone (opcional)"
         placeholder="Telefone (opcional)"
         value={telefone}
         onChange={(event) => setTelefone(event.target.value)}
-        className="max-w-xs"
+        className="sm:max-w-xs"
       />
       <Button type="submit" disabled={state.status === "loading"}>
         {state.status === "loading" ? "Adicionando..." : "Adicionar"}

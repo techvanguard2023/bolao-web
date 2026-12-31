@@ -41,8 +41,11 @@ export function QuantidadeCotasForm({ participante, onUpdated }: QuantidadeCotas
         onChange={(event) => setQuantidade(event.target.value)}
         required
         aria-label={`Quantidade de cotas de ${participante.nome}`}
-        className="h-8 w-20"
+        className="h-9 w-16 text-center font-semibold"
       />
+      {alterada ? null : (
+        <span className="text-sm text-muted-foreground">{quantidade === "1" ? "cota" : "cotas"}</span>
+      )}
       {alterada ? (
         <Button type="submit" size="sm" disabled={state.status === "loading"}>
           <Check />

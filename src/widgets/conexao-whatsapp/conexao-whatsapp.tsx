@@ -2,7 +2,6 @@
 
 import { CircleCheck, Loader2, Smartphone } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import type { ConexaoWhatsapp as Conexao } from "@/entities/whatsapp/model/types";
 import { useConexaoWhatsapp } from "@/features/manage-whatsapp/model/use-conexao-whatsapp";
 
@@ -10,15 +9,11 @@ export function ConexaoWhatsapp() {
   const { conexao, erro, enviando, recarregar, conectar, desconectar } = useConexaoWhatsapp();
 
   return (
-    <Card className="max-w-2xl">
-      <CardHeader>
-        <CardTitle>Seu WhatsApp</CardTitle>
-        <CardDescription>
-          Com ele conectado, você vincula seus bolões aos grupos de que participa e importa os
-          membros. Outros usuários não veem os seus grupos.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col items-start gap-4" aria-live="polite">
+    <section className="painel p-6 sm:p-8" aria-labelledby="titulo-conexao">
+      <h2 id="titulo-conexao" className="mb-5 font-titulo text-2xl font-bold">
+        Seu WhatsApp
+      </h2>
+      <div className="flex flex-col items-start gap-6" aria-live="polite">
         {conexao ? <Situacao conexao={conexao} /> : erro ? null : <Carregando texto="Verificando..." />}
 
         {erro ? <p className="text-sm text-destructive">{erro}</p> : null}
@@ -46,8 +41,8 @@ export function ConexaoWhatsapp() {
             </Button>
           ) : null}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -55,8 +50,8 @@ function Situacao({ conexao }: { conexao: Conexao }) {
   switch (conexao.status) {
     case "conectado":
       return (
-        <p className="flex items-center gap-2">
-          <CircleCheck className="h-5 w-5 text-primary" />
+        <p className="flex items-center gap-3 text-lg font-medium">
+          <CircleCheck className="size-7 shrink-0 text-primary" />
           <span>
             Conectado
             {conexao.nome ? ` como ${conexao.nome}` : ""}
@@ -68,19 +63,19 @@ function Situacao({ conexao }: { conexao: Conexao }) {
       return <Carregando texto="Preparando o QR code..." />;
     case "aguardando_qr":
       return (
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-wrap items-center gap-8">
           {conexao.qr_code ? (
             // Data URI trocado a cada poucos segundos: não há o que o next/image otimizar.
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={conexao.qr_code}
               alt="QR code para conectar o WhatsApp"
-              className="h-64 w-64 rounded-md border bg-white p-2"
+              className="size-64 rounded-2xl border bg-white p-3"
             />
           ) : (
             <Carregando texto="Gerando o QR code..." />
           )}
-          <ol className="flex max-w-xs list-decimal flex-col gap-2 pl-5 text-sm">
+          <ol className="flex max-w-xs list-decimal flex-col gap-3 pl-5">
             <li>Abra o WhatsApp no celular.</li>
             <li>Vá em Dispositivos conectados e toque em Conectar dispositivo.</li>
             <li>Aponte a câmera para este código.</li>

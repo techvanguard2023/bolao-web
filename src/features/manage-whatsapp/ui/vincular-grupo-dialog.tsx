@@ -61,7 +61,7 @@ export function VincularGrupoDialog({ bolao }: { bolao: Bolao }) {
   return (
     <Dialog open={aberto} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="max-w-xs">
+        <Button size="sm" variant="tinta" className="max-w-xs">
           <MessageCircle />
           <span className="truncate">
             {vinculado
@@ -86,7 +86,7 @@ export function VincularGrupoDialog({ bolao }: { bolao: Bolao }) {
               value={busca}
               onChange={(event) => setBusca(event.target.value)}
             />
-            <div className="max-h-72 overflow-y-auto rounded-md border" role="radiogroup" aria-label="Grupos">
+            <div className="max-h-72 overflow-y-auto rounded-xl border" role="radiogroup" aria-label="Grupos">
               {encontrados.length === 0 ? (
                 <p className="p-4 text-center text-sm text-muted-foreground">
                   {grupos.length === 0
@@ -99,7 +99,7 @@ export function VincularGrupoDialog({ bolao }: { bolao: Bolao }) {
                   return (
                     <label
                       key={grupo.id}
-                      className="flex cursor-pointer items-center gap-3 border-b px-3 py-2 text-sm last:border-b-0 hover:bg-muted/50 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
+                      className="flex cursor-pointer items-center gap-3 border-b px-3.5 py-3 text-sm last:border-b-0 hover:bg-muted/50 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
                     >
                       <input
                         type="radio"

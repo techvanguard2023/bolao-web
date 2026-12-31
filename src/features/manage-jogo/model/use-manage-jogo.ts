@@ -78,6 +78,24 @@ export function useManageJogo(bolaoId: number) {
     }
   }
 
+  async function marcarTodosFeitos(): Promise<Jogo[] | null> {
+    setState({ status: "loading" });
+    try {
+      const jogos = await clientFetch<Jogo[]>(`/api/boloes/${bolaoId}/jogos/marcar-feitos`, {
+        method: "POST",
+      });
+      setState({ status: "success" });
+      router.refresh();
+      return jogos;
+    } catch (error) {
+      setState({
+        status: "error",
+        error: error instanceof ApiError ? error.message : "Erro ao marcar os jogos.",
+      });
+      return null;
+    }
+  }
+
   async function deleteJogo(id: number): Promise<boolean> {
     setState({ status: "loading" });
     try {
@@ -94,5 +112,5 @@ export function useManageJogo(bolaoId: number) {
     }
   }
 
-  return { state, createJogo, gerarJogos, updateJogo, deleteJogo };
+  return { state, createJogo, gerarJogos, updateJogo, marcarTodosFeitos, deleteJogo };
 }

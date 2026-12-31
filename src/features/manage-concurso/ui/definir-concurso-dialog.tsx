@@ -42,7 +42,7 @@ export function DefinirConcursoDialog({
   return (
     <Dialog open={aberto} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" variant={concursoAtual === null ? "default" : "ghost"}>
+        <Button size="sm" variant={concursoAtual === null ? "papel" : "tinta"}>
           <Pencil />
           {concursoAtual === null ? "Definir concurso" : "Corrigir número"}
         </Button>

@@ -23,9 +23,9 @@ export function PagamentosPendentes({ bolaoId, pendentes, onConfirmado }: Pagame
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border p-4" aria-labelledby="titulo-pendentes">
+    <section className="painel flex flex-col gap-3 p-5 ring-2 ring-sol sm:p-6" aria-labelledby="titulo-pendentes">
       <div>
-        <h2 id="titulo-pendentes" className="text-sm font-semibold">
+        <h2 id="titulo-pendentes" className="font-titulo text-2xl font-bold">
           Avisos de pagamento do WhatsApp
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -34,9 +34,9 @@ export function PagamentosPendentes({ bolaoId, pendentes, onConfirmado }: Pagame
       </div>
       <ul className="flex flex-col divide-y">
         {pendentes.map((pagamento) => (
-          <li key={pagamento.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
-            <span className="min-w-40 flex-1">{pagamento.participante_nome}</span>
-            <span className="font-medium tabular-nums">{formatarMoeda(pagamento.valor)}</span>
+          <li key={pagamento.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-sm">
+            <span className="min-w-40 flex-1 text-base font-semibold">{pagamento.participante_nome}</span>
+            <span className="font-titulo text-lg font-bold">{formatarMoeda(pagamento.valor)}</span>
             <span className="text-muted-foreground">
               {new Date(pagamento.created_at).toLocaleString("pt-BR", {
                 dateStyle: "short",

@@ -49,45 +49,42 @@ export function GerarJogosForm({ bolaoId, apostas, onCreated }: GerarJogosFormPr
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="quantidade_numeros">Números por jogo</Label>
-        <Select value={quantidadeNumeros} onValueChange={setQuantidadeNumeros}>
-          <SelectTrigger id="quantidade_numeros" className="w-64">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {apostas.map((item) => (
-              <SelectItem key={item.quantidade_numeros} value={item.quantidade_numeros.toString()}>
-                {item.quantidade_numeros} números — {formatarMoeda(item.valor)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <div className="grid grid-cols-[1fr_6.5rem] gap-3">
+        <div className="flex min-w-0 flex-col gap-2">
+          <Label htmlFor="quantidade_numeros">Números por jogo</Label>
+          <Select value={quantidadeNumeros} onValueChange={setQuantidadeNumeros}>
+            <SelectTrigger id="quantidade_numeros">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {apostas.map((item) => (
+                <SelectItem key={item.quantidade_numeros} value={item.quantidade_numeros.toString()}>
+                  {item.quantidade_numeros} números — {formatarMoeda(item.valor)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="quantidade_jogos">Quantos jogos</Label>
+          <Input
+            id="quantidade_jogos"
+            type="number"
+            min={1}
+            max={MAXIMO_DE_JOGOS}
+            value={quantidadeJogos}
+            onChange={(event) => setQuantidadeJogos(event.target.value)}
+            required
+          />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="quantidade_jogos">Quantidade de jogos</Label>
-        <Input
-          id="quantidade_jogos"
-          type="number"
-          min={1}
-          max={MAXIMO_DE_JOGOS}
-          value={quantidadeJogos}
-          onChange={(event) => setQuantidadeJogos(event.target.value)}
-          required
-          className="w-36"
-        />
-      </div>
-
-      <Button type="submit" disabled={state.status === "loading"}>
+      <Button type="submit" size="lg" variant="outline" disabled={state.status === "loading"}>
         <Dices />
-        {state.status === "loading" ? "Gerando..." : "Gerar jogos"}
+        {state.status === "loading" ? "Gerando..." : `Gerar jogos por ${formatarMoeda(total)}`}
       </Button>
-
-      <p className="flex h-9 items-center gap-1 text-sm text-muted-foreground" aria-live="polite">
-        Total: <span className="font-semibold text-foreground">{formatarMoeda(total)}</span>
-      </p>
 
       {state.status === "error" ? (
         <p className="w-full text-sm text-destructive">{state.error}</p>

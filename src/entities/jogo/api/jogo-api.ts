@@ -19,6 +19,10 @@ export function gerarJogos(bolaoId: number, input: GerarJogosInput): Promise<Jog
   });
 }
 
+export function marcarJogosFeitos(bolaoId: number): Promise<Jogo[]> {
+  return apiFetch<Jogo[]>(`/boloes/${bolaoId}/jogos/marcar-feitos`, { method: "POST" });
+}
+
 export function updateJogo(id: number, input: AtualizarJogoInput): Promise<Jogo> {
   return apiFetch<Jogo>(`/jogos/${id}`, {
     method: "PUT",

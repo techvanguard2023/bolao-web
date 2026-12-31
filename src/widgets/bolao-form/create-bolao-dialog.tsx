@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { Plus } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -61,7 +62,10 @@ export function CreateBolaoDialog() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Novo bolão</Button>
+      <Button variant="papel" size="lg" onClick={() => setOpen(true)}>
+        <Plus />
+        Novo bolão
+      </Button>
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent aria-describedby={undefined}>
           <DialogHeader>

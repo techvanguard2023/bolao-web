@@ -74,7 +74,7 @@ export function RegisterForm() {
 
       {state.status === "error" ? <p className="text-sm text-destructive">{state.error}</p> : null}
 
-      <Button type="submit" disabled={isPending}>
+      <Button type="submit" size="lg" className="mt-2" disabled={isPending}>
         {isPending ? "Criando conta..." : "Criar conta"}
       </Button>
     </form>

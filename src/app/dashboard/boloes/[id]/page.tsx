@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { getBolao } from "@/entities/bolao/api/bolao-api";
 import { listParticipantes } from "@/entities/participante/api/participante-api";
 import { listCotas, listPagamentosPendentes } from "@/entities/cota/api/cota-api";
@@ -7,10 +9,12 @@ import { getResultadoLoteria, listApostas } from "@/entities/loteria/api/loteria
 import { listConcursosEncerrados } from "@/entities/concurso/api/concurso-api";
 import { ApiError } from "@/shared/api/api-error";
 import { Badge } from "@/shared/ui/badge";
+import { Faixa } from "@/shared/ui/faixa";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { formatarMoeda } from "@/shared/lib/formatar-moeda";
 import { labelModalidade } from "@/shared/config/modalidades";
 import { VincularGrupoDialog } from "@/features/manage-whatsapp/ui/vincular-grupo-dialog";
+import { ResumoFinanceiro } from "@/entities/bolao/ui/resumo-financeiro";
 import { ConcursoCard } from "@/widgets/concurso-card/concurso-card";
 import { HistoricoConcursos } from "@/widgets/historico-concursos/historico-concursos";
 import { ParticipanteTable } from "@/widgets/participante-table/participante-table";
@@ -47,87 +51,102 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold">{bolao.nome}</h1>
-          <p className="text-sm text-muted-foreground">
-            {labelModalidade(bolao.modalidade)} · Cota base:{" "}
-            {formatarMoeda(bolao.cota_base)} · Arrecadado:{" "}
-            <span className="font-medium text-foreground">
-              {formatarMoeda(bolao.total_arrecadado)}
-            </span>
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
+    <div data-tema={bolao.modalidade}>
+      <Faixa>
+        <div className="mb-9 flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <Link
+              href="/dashboard/boloes"
+              className="mb-3 inline-flex items-center gap-1.5 rounded text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              <ArrowLeft className="size-4" />
+              Meus bolões
+            </Link>
+            <h1 className="break-words font-titulo text-4xl font-extrabold leading-none tracking-tight sm:text-6xl">
+              {bolao.nome}
+            </h1>
+            <p className="mt-3 flex flex-wrap items-center gap-2 font-medium">
+              {labelModalidade(bolao.modalidade)}, cota de {formatarMoeda(bolao.cota_base)}
+              {bolao.ativo ? null : <Badge variant="tinta">Inativo</Badge>}
+            </p>
+          </div>
           <VincularGrupoDialog bolao={bolao} />
-          <Badge variant={bolao.ativo ? "default" : "secondary"}>
-            {bolao.ativo ? "Ativo" : "Inativo"}
-          </Badge>
         </div>
+
+        <ConcursoCard
+          key={bolao.concurso_atual}
+          bolao={bolao}
+          jogos={jogos}
+          ultimoResultado={resultado}
+          avisosAbertos={pendentes.length}
+          conferenciaDisponivel={apostas.length > 0}
+          historicoSemResultado={historico.slice(0, 5).some((item) => item.resultado === null)}
+        />
+      </Faixa>
+
+      <div className="conteudo relative -mt-14">
+        <section className="painel mb-8 p-5 sm:p-6" aria-label="Dinheiro do concurso atual">
+          <ResumoFinanceiro
+            arrecadado={bolao.total_arrecadado}
+            saldoAnterior={bolao.saldo_anterior}
+            gasto={bolao.total_gasto}
+            saldo={bolao.saldo}
+          />
+        </section>
+
+        <Tabs defaultValue="participantes">
+          <TabsList aria-label="Partes do bolão">
+            <TabsTrigger value="participantes">Participantes</TabsTrigger>
+            <TabsTrigger value="cotas">
+              Cotas/Pagamentos
+              {pendentes.length > 0 ? (
+                <Badge variant="sol" className="ml-2" title="Avisos de pagamento para conferir">
+                  {pendentes.length}
+                </Badge>
+              ) : null}
+            </TabsTrigger>
+            <TabsTrigger value="jogos">Jogos</TabsTrigger>
+            <TabsTrigger value="resultado">Resultado da Loteria</TabsTrigger>
+            <TabsTrigger value="historico">Histórico</TabsTrigger>
+          </TabsList>
+          <TabsContent value="participantes">
+            <ParticipanteTable
+              bolaoId={bolaoId}
+              temGrupo={bolao.whatsapp_group_id !== null}
+              participantes={participantes}
+            />
+          </TabsContent>
+          <TabsContent value="cotas">
+            <CotaTable
+              key={bolao.concurso_atual}
+              bolaoId={bolaoId}
+              cotaBase={bolao.cota_base}
+              cotas={cotas}
+              participantes={participantes}
+              pendentes={pendentes}
+            />
+          </TabsContent>
+          <TabsContent value="jogos">
+            <JogoTable
+              key={`${bolao.concurso_atual}-${bolao.resultado_atual?.concurso}`}
+              bolaoId={bolaoId}
+              modalidade={bolao.modalidade}
+              jogos={jogos}
+              apostas={apostas}
+            />
+          </TabsContent>
+          <TabsContent value="resultado">
+            <ResultadoCard
+              key={resultado?.concurso}
+              modalidade={bolao.modalidade}
+              resultado={resultado}
+            />
+          </TabsContent>
+          <TabsContent value="historico">
+            <HistoricoConcursos concursos={historico} />
+          </TabsContent>
+        </Tabs>
       </div>
-
-      <ConcursoCard
-        key={bolao.concurso_atual}
-        bolao={bolao}
-        jogos={jogos}
-        ultimoResultado={resultado}
-        avisosAbertos={pendentes.length}
-        conferenciaDisponivel={apostas.length > 0}
-        historicoSemResultado={historico.slice(0, 5).some((item) => item.resultado === null)}
-      />
-
-      <Tabs defaultValue="participantes">
-        <TabsList>
-          <TabsTrigger value="participantes">Participantes</TabsTrigger>
-          <TabsTrigger value="cotas">
-            Cotas/Pagamentos
-            {pendentes.length > 0 ? (
-              <Badge className="ml-2" title="Avisos de pagamento para conferir">
-                {pendentes.length}
-              </Badge>
-            ) : null}
-          </TabsTrigger>
-          <TabsTrigger value="jogos">Jogos</TabsTrigger>
-          <TabsTrigger value="resultado">Resultado da Loteria</TabsTrigger>
-          <TabsTrigger value="historico">Histórico</TabsTrigger>
-        </TabsList>
-        <TabsContent value="participantes" className="pt-4">
-          <ParticipanteTable
-            bolaoId={bolaoId}
-            temGrupo={bolao.whatsapp_group_id !== null}
-            participantes={participantes}
-          />
-        </TabsContent>
-        <TabsContent value="cotas" className="pt-4">
-          <CotaTable
-            key={bolao.concurso_atual}
-            bolaoId={bolaoId}
-            cotaBase={bolao.cota_base}
-            cotas={cotas}
-            participantes={participantes}
-            pendentes={pendentes}
-          />
-        </TabsContent>
-        <TabsContent value="jogos" className="pt-4">
-          <JogoTable
-            key={`${bolao.concurso_atual}-${bolao.resultado_atual?.concurso}`}
-            bolaoId={bolaoId}
-            jogos={jogos}
-            apostas={apostas}
-          />
-        </TabsContent>
-        <TabsContent value="resultado" className="pt-4">
-          <ResultadoCard
-            key={resultado?.concurso}
-            modalidade={bolao.modalidade}
-            resultado={resultado}
-          />
-        </TabsContent>
-        <TabsContent value="historico" className="pt-4">
-          <HistoricoConcursos concursos={historico} />
-        </TabsContent>
-      </Tabs>
     </div>
   );
 }

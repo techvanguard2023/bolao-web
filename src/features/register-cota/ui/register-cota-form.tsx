@@ -35,8 +35,8 @@ export function RegisterCotaForm({ bolaoId, participantes, onRegistered }: Regis
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-2">
-      <div className="flex flex-col gap-1">
+    <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="participante_id">Participante</Label>
         <Select value={participanteId} onValueChange={setParticipanteEscolhido}>
           <SelectTrigger id="participante_id" className="w-56">
@@ -52,7 +52,7 @@ export function RegisterCotaForm({ bolaoId, participantes, onRegistered }: Regis
         </Select>
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="valor">Valor pago (R$)</Label>
         <Input
           id="valor"

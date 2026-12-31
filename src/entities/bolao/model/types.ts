@@ -12,6 +12,12 @@ export type Bolao = {
   resultado_atual?: ResultadoLoteria | null;
   /** Soma dos pagamentos do concurso atual. */
   total_arrecadado: number;
+  /** Sobra trazida do concurso anterior; negativa quando os jogos custaram mais que o arrecadado. */
+  saldo_anterior: number;
+  /** Soma do que foi pago nos jogos feitos do concurso atual. */
+  total_gasto: number;
+  /** Sobra anterior mais o arrecadado, menos o gasto com jogos. */
+  saldo: number;
   participantes_count: number;
   /** Participantes com pelo menos um pagamento no concurso atual. */
   pagantes_count: number;

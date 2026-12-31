@@ -22,7 +22,8 @@ type NovoConcursoDialogProps = {
   concursoAtual: number;
   sugestao: number;
   sorteado: boolean;
-  totalArrecadado: number;
+  saldo: number;
+  jogosPorFazer: number;
   avisosAbertos: number;
 };
 
@@ -31,7 +32,8 @@ export function NovoConcursoDialog({
   concursoAtual,
   sugestao,
   sorteado,
-  totalArrecadado,
+  saldo,
+  jogosPorFazer,
   avisosAbertos,
 }: NovoConcursoDialogProps) {
   const { state, encerrar } = useManageConcurso(bolaoId);
@@ -60,7 +62,7 @@ export function NovoConcursoDialog({
   return (
     <Dialog open={aberto} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" variant={sorteado ? "default" : "outline"}>
+        <Button variant={sorteado ? "papel" : "tinta"}>
           <CalendarPlus />
           Novo concurso
         </Button>
@@ -69,21 +71,29 @@ export function NovoConcursoDialog({
         <DialogHeader>
           <DialogTitle>Encerrar o concurso {concursoAtual} e abrir o próximo</DialogTitle>
           <DialogDescription>
-            Os {formatarMoeda(totalArrecadado)} arrecadados e os jogos vão para o histórico. O saldo
-            volta a R$ 0,00 e os participantes continuam com as mesmas cotas.
+            Os pagamentos e os jogos vão para o histórico, e os participantes continuam com as mesmas
+            cotas. {descreverSaldo(saldo)}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {avisosAbertos > 0 ? (
-            <p className="rounded-md border border-destructive p-3 text-sm text-destructive">
+            <p className="rounded-xl bg-destructive/10 p-3.5 text-sm font-medium text-destructive">
               {avisosAbertos === 1
                 ? "Há 1 aviso de pagamento do WhatsApp esperando. Confirme ou recuse"
                 : `Há ${avisosAbertos} avisos de pagamento do WhatsApp esperando. Confirme ou recuse todos`}{" "}
               na aba Cotas/Pagamentos antes de encerrar.
             </p>
           ) : null}
+          {jogosPorFazer > 0 ? (
+            <p className="rounded-xl bg-destructive/10 p-3.5 text-sm font-medium text-destructive">
+              {jogosPorFazer === 1
+                ? "1 jogo ativo não foi marcado como feito, e o valor dele não será descontado."
+                : `${jogosPorFazer} jogos ativos não foram marcados como feitos, e o valor deles não será descontado.`}{" "}
+              Se você já apostou, marque na aba Jogos antes de encerrar.
+            </p>
+          ) : null}
           {!sorteado ? (
-            <p className="rounded-md border border-destructive p-3 text-sm text-destructive">
+            <p className="rounded-xl bg-destructive/10 p-3.5 text-sm font-medium text-destructive">
               O concurso {concursoAtual} ainda não tem resultado. Depois de encerrado, não dá para
               reabrir nem registrar mais pagamentos nele.
             </p>
@@ -119,4 +129,13 @@ export function NovoConcursoDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+function descreverSaldo(saldo: number): string {
+  if (saldo < 0) {
+    return `Os ${formatarMoeda(-saldo)} que faltaram serão descontados do próximo concurso.`;
+  }
+  return saldo > 0
+    ? `A sobra de ${formatarMoeda(saldo)} passa para o próximo concurso.`
+    : "Não há sobra para o próximo concurso.";
 }

@@ -49,7 +49,7 @@ export function EditParticipanteDialog({ participante, onUpdated }: EditParticip
   return (
     <Dialog open={aberto} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline">
+        <Button size="sm" variant="ghost">
           <Pencil />
           Editar
         </Button>

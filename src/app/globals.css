@@ -3,56 +3,276 @@
 @tailwind utilities;
 
 :root {
-  --background: 0 0% 100%;
-  --foreground: 222 47% 11%;
+  --background: 160 12% 95%;
+  --foreground: 168 30% 9%;
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
+  --card-foreground: 168 30% 9%;
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --primary: 221 83% 53%;
-  --primary-foreground: 210 40% 98%;
-  --secondary: 210 40% 96%;
-  --secondary-foreground: 222 47% 11%;
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 47%;
-  --accent: 210 40% 96%;
-  --accent-foreground: 222 47% 11%;
-  --destructive: 0 72% 51%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 221 83% 53%;
-  --radius: 0.5rem;
+  --popover-foreground: 168 30% 9%;
+  /* A cor de cada loteria. Sem página temática, vale a da Mega-Sena. */
+  --primary: 156 89% 22%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 160 11% 91%;
+  --secondary-foreground: 168 30% 9%;
+  --muted: 160 11% 92%;
+  --muted-foreground: 165 9% 35%;
+  --accent: 160 11% 92%;
+  --accent-foreground: 168 30% 9%;
+  --destructive: 2 72% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 160 10% 86%;
+  --input: 160 8% 76%;
+  --ring: 156 89% 22%;
+  /* Reservada para acerto e prêmio. */
+  --sol: 46 100% 58%;
+  --radius: 0.875rem;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.dark {
-  --background: 222 47% 7%;
-  --foreground: 210 40% 98%;
-  --card: 222 47% 9%;
-  --card-foreground: 210 40% 98%;
-  --popover: 222 47% 9%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 217 91% 60%;
-  --primary-foreground: 222 47% 11%;
-  --secondary: 217 33% 17%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217 33% 17%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 217 33% 17%;
-  --accent-foreground: 210 40% 98%;
-  --destructive: 0 63% 31%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 217 33% 20%;
-  --input: 217 33% 20%;
-  --ring: 217 91% 60%;
+/* data-tema veste a página inteira, inclusive o topo e as janelas; data-modalidade, só o elemento. */
+[data-modalidade="megasena"] {
+  --primary: 156 89% 22%;
+  --ring: 156 89% 22%;
 }
+
+html:has([data-tema="lotofacil"]),
+[data-modalidade="lotofacil"] {
+  --primary: 304 68% 28%;
+  --ring: 304 68% 28%;
+}
+
+html:has([data-tema="quina"]),
+[data-modalidade="quina"] {
+  --primary: 241 54% 36%;
+  --ring: 241 54% 36%;
+}
+
+html:has([data-tema="lotomania"]),
+[data-modalidade="lotomania"] {
+  --primary: 21 93% 32%;
+  --ring: 21 93% 32%;
+}
+
+html:has([data-tema="duplasena"]),
+[data-modalidade="duplasena"] {
+  --primary: 349 75% 34%;
+  --ring: 349 75% 34%;
+}
+
+html:has([data-tema="timemania"]),
+[data-modalidade="timemania"] {
+  --primary: 185 81% 22%;
+  --ring: 185 81% 22%;
+}
+
+html:has([data-tema="diadesorte"]),
+[data-modalidade="diadesorte"] {
+  --primary: 36 84% 25%;
+  --ring: 36 84% 25%;
+}
+
+html:has([data-tema="supersete"]),
+[data-modalidade="supersete"] {
+  --primary: 77 70% 22%;
+  --ring: 77 70% 22%;
+}
+
+html:has([data-tema="maismilionaria"]),
+[data-modalidade="maismilionaria"] {
+  --primary: 220 56% 28%;
+  --ring: 220 56% 28%;
+}
+
+html:has([data-tema="federal"]),
+[data-modalidade="federal"] {
+  --primary: 204 85% 29%;
+  --ring: 204 85% 29%;
+}
+
 
 @layer base {
   * {
     @apply border-border;
   }
 
+  html {
+    accent-color: hsl(var(--primary));
+    scrollbar-color: hsl(var(--input)) transparent;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground;
+    font-feature-settings: "tnum";
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: hsl(var(--sol));
+    color: hsl(var(--foreground));
+  }
+
+  input[type="number"] {
+    appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button {
+    appearance: none;
+  }
+}
+
+@layer components {
+  .conteudo {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  .painel {
+    @apply rounded-2xl bg-card text-card-foreground;
+    box-shadow:
+      0 1px 2px hsl(168 30% 9% / 0.06),
+      0 8px 24px -12px hsl(168 30% 9% / 0.14);
+  }
+
+  /* A grade do volante, impressa na faixa colorida. */
+  .papel-volante {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Crect x='5' y='5' width='36' height='36' rx='10' fill='none' stroke='white' stroke-opacity='.13' stroke-width='1.5'/%3E%3C/svg%3E");
+    mask-image: linear-gradient(100deg, transparent 38%, black 88%);
+  }
+
+  .bola {
+    background: radial-gradient(circle at 34% 26%, #fff 0 30%, hsl(160 12% 88%) 100%);
+    box-shadow:
+      inset 0 -2px 4px hsl(168 30% 9% / 0.14),
+      0 3px 6px -2px hsl(168 30% 9% / 0.4);
+  }
+
+  .bola-acerto {
+    background: radial-gradient(circle at 34% 26%, hsl(48 100% 80%) 0 12%, hsl(var(--sol)) 70%);
+    box-shadow:
+      inset 0 -2px 4px hsl(30 90% 30% / 0.25),
+      0 3px 6px -2px hsl(168 30% 9% / 0.35);
+  }
+
+  .janela[data-state="open"] {
+    animation: janela-entra 250ms var(--ease-out);
+  }
+
+  .janela[data-state="closed"] {
+    animation: janela-entra 180ms var(--ease-out) reverse forwards;
+  }
+
+  .fundo-janela[data-state="open"] {
+    animation: aparece 250ms var(--ease-out);
+  }
+
+  .fundo-janela[data-state="closed"] {
+    animation: aparece 180ms var(--ease-out) reverse forwards;
+  }
+
+  /* A bola chega rolando; o atraso vem de cada uma. */
+  .bola-chega {
+    animation: bola-chega 480ms var(--ease-out) both;
+  }
+
+  .carimbo-bate {
+    animation: carimbo-bate 260ms var(--ease-out) both;
+  }
+
+  .linha-nova {
+    animation: linha-nova 1400ms ease both;
+  }
+
+  .numero-marca {
+    animation: numero-marca 320ms var(--ease-out) both;
+  }
+
+  .espera-navegacao {
+    animation:
+      aparece 150ms ease 150ms both,
+      spin 600ms linear infinite;
+  }
+}
+
+@media (max-width: 639px) {
+  .janela[data-state="open"] {
+    animation: folha-sobe 400ms var(--ease-drawer);
+  }
+
+  .janela[data-state="closed"] {
+    animation: folha-sobe 260ms var(--ease-drawer) reverse forwards;
+  }
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes janela-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes folha-sobe {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes bola-chega {
+  from {
+    opacity: 0;
+    transform: translateX(-28px) rotate(-120deg);
+  }
+}
+
+@keyframes carimbo-bate {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.5);
+  }
+}
+
+@keyframes linha-nova {
+  from {
+    background-color: hsl(var(--primary) / 0.16);
+  }
+}
+
+@keyframes numero-marca {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* Sem deslocamento: o que muda continua aparecendo, só que parado. */
+@media (prefers-reduced-motion: reduce) {
+  .janela[data-state="open"],
+  .bola-chega,
+  .carimbo-bate,
+  .numero-marca {
+    animation-name: aparece;
+    animation-delay: 0ms !important;
+  }
+
+  .janela[data-state="closed"] {
+    animation-name: aparece;
+  }
+
+  [data-radix-popper-content-wrapper] > * {
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-enter-translate-y: 0 !important;
   }
 }

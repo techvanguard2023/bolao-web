@@ -20,7 +20,7 @@ export function LogoutButton() {
   }
 
   return (
-    <Button variant="outline" size="sm" onClick={handleLogout} disabled={isLoading}>
+    <Button variant="tinta" size="sm" onClick={handleLogout} disabled={isLoading}>
       {isLoading ? "Saindo..." : "Sair"}
     </Button>
   );

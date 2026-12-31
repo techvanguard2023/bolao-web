@@ -10,6 +10,8 @@ export type Jogo = {
   numeros: string;
   /** Valor da aposta na Caixa; null quando a modalidade não tem preço por quantidade de números. */
   valor: number | null;
+  /** Quanto foi pago na aposta; null enquanto o jogo não foi feito. */
+  valor_pago: number | null;
   ativo: boolean;
   concurso: number | null;
   /** Um item por sorteio (a Dupla Sena tem dois); null enquanto não há resultado. */
@@ -27,4 +29,5 @@ export type GerarJogosInput = {
 
 export type AtualizarJogoInput = Partial<CriarJogoInput> & {
   ativo?: boolean;
+  valor_pago?: number | null;
 };

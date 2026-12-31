@@ -108,7 +108,7 @@ export function ImportarMembrosDialog({ bolaoId, onImported }: ImportarMembrosDi
                   Selecionar todos ({disponiveis.length})
                 </label>
               ) : null}
-              <div className="max-h-80 overflow-y-auto rounded-md border">
+              <div className="max-h-80 overflow-y-auto rounded-xl border">
                 {linhas.length === 0 ? (
                   <p className="p-4 text-center text-sm text-muted-foreground">
                     Nenhum membro com número visível.
