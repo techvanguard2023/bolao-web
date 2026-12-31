@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Eraser } from "lucide-react";
+import type { RegraDaCota } from "@/entities/bolao/model/types";
 import type { Jogo } from "@/entities/jogo/model/types";
 import type { Aposta } from "@/entities/loteria/model/types";
 import type { Volante } from "@/shared/config/modalidades";
@@ -18,22 +19,24 @@ type AddJogoFormProps = {
   /** Null nas loterias sem dezenas simples: aí os números são só digitados. */
   volante: Volante | null;
   apostas: Aposta[];
+  regra: RegraDaCota | null;
   onCreated: (jogo: Jogo) => void;
 };
 
-export function AddJogoForm({ bolaoId, volante, apostas, onCreated }: AddJogoFormProps) {
+export function AddJogoForm({ bolaoId, volante, apostas, regra, onCreated }: AddJogoFormProps) {
   const { state, createJogo } = useManageJogo(bolaoId);
   const [numeros, setNumeros] = useState("");
 
   const comGrade = volante !== null && apostas.length > 0;
-  const minimo = apostas[0]?.quantidade_numeros ?? 0;
+  const permitidas = regra ? apostas.filter(({ valor }) => valor >= regra.valor_minimo_jogo) : apostas;
+  const minimo = permitidas[0]?.quantidade_numeros ?? 0;
   const maximo = apostas.at(-1)?.quantidade_numeros ?? 0;
   const validos = new Set(comGrade ? numerosDoVolante(volante) : []);
   const digitados = numeros.split(/[\s,;-]+/).filter((parte) => parte !== "");
   const marcados = new Set(
     digitados.map((numero) => numero.padStart(2, "0")).filter((numero) => validos.has(numero)),
   );
-  const aposta = apostas.find(({ quantidade_numeros }) => quantidade_numeros === marcados.size);
+  const aposta = permitidas.find(({ quantidade_numeros }) => quantidade_numeros === marcados.size);
 
   function alternar(numero: string): void {
     const novos = new Set(marcados);
@@ -117,7 +120,9 @@ export function AddJogoForm({ bolaoId, volante, apostas, onCreated }: AddJogoFor
       </Button>
       {comGrade ? (
         <p className="-mt-1 text-center text-sm text-muted-foreground" aria-live="polite">
-          {descreverMarcacao(marcados.size, minimo, maximo)}
+          {minimo === 0
+            ? "Há cotas demais para dividir um jogo desta loteria"
+            : descreverMarcacao(marcados.size, minimo, maximo)}
         </p>
       ) : null}
 

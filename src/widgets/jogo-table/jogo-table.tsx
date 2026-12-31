@@ -18,6 +18,7 @@ import {
   PontosDoJogo,
   ValorDoJogo,
 } from "@/entities/jogo/ui/jogo-conferido";
+import type { RegraDaCota } from "@/entities/bolao/model/types";
 import type { AtualizarJogoInput, Jogo } from "@/entities/jogo/model/types";
 import type { Aposta } from "@/entities/loteria/model/types";
 
@@ -26,14 +27,14 @@ export function JogoTable({
   modalidade,
   jogos: initialJogos,
   apostas,
-  apostaBloqueada,
+  regra,
 }: {
   bolaoId: number;
   modalidade: string;
   jogos: Jogo[];
   apostas: Aposta[];
-  /** As cotas não alcançam o valor mínimo, então nenhum jogo pode ser marcado como feito. */
-  apostaBloqueada: boolean;
+  /** Null quando não há mínimo por cota a respeitar. */
+  regra: RegraDaCota | null;
 }) {
   const [jogos, setJogos] = useState<Jogo[]>(initialJogos);
   // O que já estava na tela ao abrir não se mexe: só o que muda aqui dentro ganha movimento.
@@ -44,7 +45,8 @@ export function JogoTable({
   const { state, updateJogo, marcarTodosFeitos, deleteJogo } = useManageJogo(bolaoId);
 
   const jogosPorFazer = jogos.filter(
-    (jogo) => jogo.ativo && jogo.valor_pago === null && jogo.valor !== null,
+    (jogo) =>
+      jogo.ativo && jogo.valor_pago === null && jogo.valor !== null && !abaixoDoMinimo(jogo, regra),
   );
   const valorPorFazer = jogosPorFazer.reduce((soma, jogo) => soma + (jogo.valor ?? 0), 0);
 
@@ -90,10 +92,16 @@ export function JogoTable({
           bolaoId={bolaoId}
           volante={getModalidade(modalidade)?.volante ?? null}
           apostas={apostas}
+          regra={regra}
           onCreated={(jogo) => handleCreated([jogo])}
         />
         <h3 className="mb-3 mt-8 border-t pt-6 font-titulo text-lg font-bold">Gerar automaticamente</h3>
-        <GerarJogosForm bolaoId={bolaoId} apostas={apostas} onCreated={handleCreated} />
+        <GerarJogosForm
+          bolaoId={bolaoId}
+          apostas={apostas}
+          regra={regra}
+          onCreated={handleCreated}
+        />
       </section>
 
       <section className="painel p-5 sm:p-6" aria-labelledby="titulo-jogos">
@@ -111,19 +119,13 @@ export function JogoTable({
             ) : null}
           </div>
           {jogosPorFazer.length > 1 ? (
-            <Button variant="outline" onClick={() => void handleMarcarTodos()} disabled={carregando || apostaBloqueada}>
+            <Button variant="outline" onClick={() => void handleMarcarTodos()} disabled={carregando}>
               <CheckCheck />
               Marcar os {jogosPorFazer.length} como feitos
             </Button>
           ) : null}
         </div>
 
-        {apostaBloqueada && jogosPorFazer.length > 0 ? (
-          <p className="py-2 text-sm font-medium text-destructive">
-            Para marcar como feito, cada cota precisa valer pelo menos uma aposta simples. Aumente os
-            jogos ou diminua as cotas.
-          </p>
-        ) : null}
         {state.status === "error" ? (
           <p className="py-2 text-sm font-medium text-destructive">{state.error}</p>
         ) : null}
@@ -136,14 +138,27 @@ export function JogoTable({
           <ul className="divide-y">
             {jogos.map((jogo) => {
               const novo = !jaEstavam.current.has(jogo.id);
+              const proibido = abaixoDoMinimo(jogo, regra);
               return (
                 <li key={jogo.id} className={cn("py-4", novo && "linha-nova")}>
                   <div className={cn("flex items-start gap-4", !jogo.ativo && "opacity-60")}>
                     <div className="min-w-0 flex-1">
                       <NumerosDoJogo jogo={jogo} chegando={novo} />
                     </div>
-                    <span className="whitespace-nowrap font-titulo text-lg font-bold">
-                      <ValorDoJogo jogo={jogo} />
+                    <span className="whitespace-nowrap text-right">
+                      <span className="font-titulo text-lg font-bold">
+                        <ValorDoJogo jogo={jogo} />
+                      </span>
+                      {regra && jogo.valor !== null ? (
+                        <span
+                          className={cn(
+                            "block text-sm",
+                            proibido ? "font-medium text-destructive" : "text-muted-foreground",
+                          )}
+                        >
+                          {formatarMoeda(jogo.valor / regra.cotas)} por cota
+                        </span>
+                      ) : null}
                     </span>
                   </div>
                   <div className="mt-2.5 flex min-h-9 flex-wrap items-center justify-between gap-2">
@@ -152,6 +167,11 @@ export function JogoTable({
                         <CarimboFeito batendo={!jaFeitos.current.has(jogo.id)} />
                       ) : null}
                       {jogo.ativo ? null : <Badge variant="secondary">Inativo</Badge>}
+                      {proibido ? (
+                        <Badge variant="outline" className="border-destructive/40 text-destructive">
+                          Abaixo do mínimo por cota
+                        </Badge>
+                      ) : null}
                       <PontosDoJogo jogo={jogo} />
                     </span>
                     <span className="flex flex-wrap items-center gap-1">
@@ -187,20 +207,18 @@ export function JogoTable({
                               Remover
                             </Button>
                           </ConfirmarExclusaoDialog>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => void handleUpdate(jogo.id, { ativo: !jogo.ativo })}
-                            disabled={carregando}
-                          >
-                            {jogo.ativo ? "Desativar" : "Ativar"}
-                          </Button>
-                          {jogo.ativo ? (
-                            <MarcarFeitoDialog
-                              jogo={jogo}
-                              disabled={apostaBloqueada}
-                              onUpdated={handleUpdated}
-                            />
+                          {jogo.ativo || !proibido ? (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => void handleUpdate(jogo.id, { ativo: !jogo.ativo })}
+                              disabled={carregando}
+                            >
+                              {jogo.ativo ? "Desativar" : "Ativar"}
+                            </Button>
+                          ) : null}
+                          {jogo.ativo && !proibido ? (
+                            <MarcarFeitoDialog jogo={jogo} onUpdated={handleUpdated} />
                           ) : null}
                         </>
                       )}
@@ -214,4 +232,8 @@ export function JogoTable({
       </section>
     </div>
   );
+}
+
+function abaixoDoMinimo(jogo: Jogo, regra: RegraDaCota | null): boolean {
+  return regra !== null && jogo.valor !== null && jogo.valor < regra.valor_minimo_jogo;
 }

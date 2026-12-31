@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { formatarMoeda } from "@/shared/lib/formatar-moeda";
 import { labelModalidade } from "@/shared/config/modalidades";
 import { VincularGrupoDialog } from "@/features/manage-whatsapp/ui/vincular-grupo-dialog";
-import { AvisoDivisao } from "@/entities/bolao/ui/aviso-divisao";
+import { AvisoRegraDaCota } from "@/entities/bolao/ui/aviso-regra-da-cota";
 import { ResumoFinanceiro } from "@/entities/bolao/ui/resumo-financeiro";
 import { ConcursoCard } from "@/widgets/concurso-card/concurso-card";
 import { HistoricoConcursos } from "@/widgets/historico-concursos/historico-concursos";
@@ -93,7 +93,7 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
             gasto={bolao.total_gasto}
             saldo={bolao.saldo}
           />
-          {bolao.divisao ? <AvisoDivisao divisao={bolao.divisao} /> : null}
+          {bolao.regra_da_cota ? <AvisoRegraDaCota regra={bolao.regra_da_cota} /> : null}
         </section>
 
         <Tabs defaultValue="participantes">
@@ -135,7 +135,7 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
               modalidade={bolao.modalidade}
               jogos={jogos}
               apostas={apostas}
-              apostaBloqueada={bolao.divisao?.permitida === false}
+              regra={bolao.regra_da_cota ?? null}
             />
           </TabsContent>
           <TabsContent value="resultado">

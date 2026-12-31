@@ -115,7 +115,7 @@ export function NovoConcursoDialog({
               checked={copiarJogos}
               onChange={(event) => setCopiarJogos(event.target.checked)}
             />
-            Repetir os jogos ativos no próximo concurso
+            Repetir os jogos ativos que respeitam o mínimo por cota
           </label>
           {state.status === "error" ? (
             <p className="text-sm text-destructive">{state.error}</p>
