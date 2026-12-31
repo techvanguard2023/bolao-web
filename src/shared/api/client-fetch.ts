@@ -1,6 +1,6 @@
 "use client";
 
-import { ApiError, extractErrorMessage } from "./api-error";
+import { ApiError, extractErrorMessage, lerCorpo } from "./api-error";
 
 /**
  * Cliente HTTP para uso em Client Components. Chama as rotas BFF do próprio
@@ -20,12 +20,11 @@ export async function clientFetch<T>(path: string, init?: RequestInit): Promise<
     headers,
   });
 
-  const text = await response.text();
-  const body: unknown = text ? JSON.parse(text) : null;
+  const body = await lerCorpo(response);
 
   if (!response.ok) {
     throw new ApiError(
-      extractErrorMessage(body, `Erro ao chamar ${path} (${response.status})`),
+      extractErrorMessage(body, `O servidor não respondeu como esperado (erro ${response.status}). Tente de novo em instantes.`),
       response.status,
       body,
     );

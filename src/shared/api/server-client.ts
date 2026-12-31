@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { getApiBaseUrl } from "@/shared/config/api-base-url";
 import { SESSION_COOKIE_NAME } from "@/shared/config/constants";
-import { ApiError, extractErrorMessage } from "./api-error";
+import { ApiError, extractErrorMessage, lerCorpo } from "./api-error";
 
 export { SESSION_COOKIE_NAME };
 
@@ -29,12 +29,11 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     cache: "no-store",
   });
 
-  const text = await response.text();
-  const body: unknown = text ? JSON.parse(text) : null;
+  const body = await lerCorpo(response);
 
   if (!response.ok) {
     throw new ApiError(
-      extractErrorMessage(body, `Erro ao chamar ${path} (${response.status})`),
+      extractErrorMessage(body, `O servidor não respondeu como esperado (erro ${response.status}). Tente de novo em instantes.`),
       response.status,
       body,
     );

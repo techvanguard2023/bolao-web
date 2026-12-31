@@ -1,6 +1,6 @@
 import "server-only";
 import { getApiBaseUrl } from "@/shared/config/api-base-url";
-import { ApiError, extractErrorMessage } from "./api-error";
+import { ApiError, extractErrorMessage, lerCorpo } from "./api-error";
 
 /**
  * Cliente HTTP para chamadas sem autenticação prévia (login, registro),
@@ -19,12 +19,11 @@ export async function anonApiFetch<T>(path: string, init?: RequestInit): Promise
     cache: "no-store",
   });
 
-  const text = await response.text();
-  const body: unknown = text ? JSON.parse(text) : null;
+  const body = await lerCorpo(response);
 
   if (!response.ok) {
     throw new ApiError(
-      extractErrorMessage(body, `Erro ao chamar ${path} (${response.status})`),
+      extractErrorMessage(body, `O servidor não respondeu como esperado (erro ${response.status}). Tente de novo em instantes.`),
       response.status,
       body,
     );
