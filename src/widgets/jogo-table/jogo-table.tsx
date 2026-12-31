@@ -26,11 +26,14 @@ export function JogoTable({
   modalidade,
   jogos: initialJogos,
   apostas,
+  apostaBloqueada,
 }: {
   bolaoId: number;
   modalidade: string;
   jogos: Jogo[];
   apostas: Aposta[];
+  /** As cotas não alcançam o valor mínimo, então nenhum jogo pode ser marcado como feito. */
+  apostaBloqueada: boolean;
 }) {
   const [jogos, setJogos] = useState<Jogo[]>(initialJogos);
   // O que já estava na tela ao abrir não se mexe: só o que muda aqui dentro ganha movimento.
@@ -108,13 +111,19 @@ export function JogoTable({
             ) : null}
           </div>
           {jogosPorFazer.length > 1 ? (
-            <Button variant="outline" onClick={() => void handleMarcarTodos()} disabled={carregando}>
+            <Button variant="outline" onClick={() => void handleMarcarTodos()} disabled={carregando || apostaBloqueada}>
               <CheckCheck />
               Marcar os {jogosPorFazer.length} como feitos
             </Button>
           ) : null}
         </div>
 
+        {apostaBloqueada && jogosPorFazer.length > 0 ? (
+          <p className="py-2 text-sm font-medium text-destructive">
+            Para marcar como feito, cada cota precisa valer pelo menos uma aposta simples. Aumente os
+            jogos ou diminua as cotas.
+          </p>
+        ) : null}
         {state.status === "error" ? (
           <p className="py-2 text-sm font-medium text-destructive">{state.error}</p>
         ) : null}
@@ -187,7 +196,11 @@ export function JogoTable({
                             {jogo.ativo ? "Desativar" : "Ativar"}
                           </Button>
                           {jogo.ativo ? (
-                            <MarcarFeitoDialog jogo={jogo} onUpdated={handleUpdated} />
+                            <MarcarFeitoDialog
+                              jogo={jogo}
+                              disabled={apostaBloqueada}
+                              onUpdated={handleUpdated}
+                            />
                           ) : null}
                         </>
                       )}

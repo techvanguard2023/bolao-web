@@ -1,5 +1,15 @@
 import type { ResultadoLoteria } from "@/entities/loteria/model/types";
 
+/** O total dos jogos dividido pelas cotas, que não pode dar menos que uma aposta simples. */
+export type DivisaoDeCotas = {
+  total_jogos: number;
+  cotas: number;
+  valor_por_cota: number;
+  valor_minimo: number;
+  maximo_cotas: number;
+  permitida: boolean;
+};
+
 export type Bolao = {
   id: number;
   nome: string;
@@ -10,6 +20,8 @@ export type Bolao = {
   concurso_atual: number | null;
   /** Resultado do concurso atual, null antes do sorteio. Não vem na listagem de bolões. */
   resultado_atual?: ResultadoLoteria | null;
+  /** Null sem jogos ou sem cotas para dividir. Não vem na listagem de bolões. */
+  divisao?: DivisaoDeCotas | null;
   /** Soma dos pagamentos do concurso atual. */
   total_arrecadado: number;
   /** Sobra trazida do concurso anterior; negativa quando os jogos custaram mais que o arrecadado. */

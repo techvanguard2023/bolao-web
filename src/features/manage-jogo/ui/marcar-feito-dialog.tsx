@@ -19,9 +19,11 @@ import type { Jogo } from "@/entities/jogo/model/types";
 
 export function MarcarFeitoDialog({
   jogo,
+  disabled,
   onUpdated,
 }: {
   jogo: Jogo;
+  disabled: boolean;
   onUpdated: (jogo: Jogo) => void;
 }) {
   const { state, updateJogo } = useManageJogo(jogo.bolao_id);
@@ -46,7 +48,7 @@ export function MarcarFeitoDialog({
   return (
     <Dialog open={aberto} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm">
+        <Button size="sm" disabled={disabled}>
           <Check />
           Marcar como feito
         </Button>
