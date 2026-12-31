@@ -4,6 +4,7 @@ import { startTransition, useActionState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/shared/ui/button";
+import { CampoSenha } from "@/shared/ui/campo-senha";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { loginAction, type LoginActionState } from "../model/login-action";
@@ -46,7 +47,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">Senha</Label>
-        <Input id="password" type="password" autoComplete="current-password" {...register("password")} />
+        <CampoSenha id="password" autoComplete="current-password" {...register("password")} />
         {errors.password ? (
           <p className="text-sm text-destructive">{errors.password.message}</p>
         ) : null}

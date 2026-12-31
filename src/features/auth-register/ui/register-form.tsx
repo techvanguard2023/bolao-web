@@ -4,6 +4,7 @@ import { startTransition, useActionState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/shared/ui/button";
+import { CampoSenha } from "@/shared/ui/campo-senha";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { registerAction, type RegisterActionState } from "../model/register-action";
@@ -53,7 +54,7 @@ export function RegisterForm() {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">Senha</Label>
-        <Input id="password" type="password" autoComplete="new-password" {...register("password")} />
+        <CampoSenha id="password" autoComplete="new-password" {...register("password")} />
         {errors.password ? (
           <p className="text-sm text-destructive">{errors.password.message}</p>
         ) : null}
@@ -61,9 +62,8 @@ export function RegisterForm() {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="password_confirmation">Confirmar senha</Label>
-        <Input
+        <CampoSenha
           id="password_confirmation"
-          type="password"
           autoComplete="new-password"
           {...register("password_confirmation")}
         />
