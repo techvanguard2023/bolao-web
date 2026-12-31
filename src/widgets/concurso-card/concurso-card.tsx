@@ -14,13 +14,16 @@ import { DezenasSorteadas } from "@/entities/loteria/ui/dezenas-sorteadas";
 import { resumirConferencia } from "@/entities/jogo/model/resumir-conferencia";
 import type { Bolao } from "@/entities/bolao/model/types";
 import type { Jogo } from "@/entities/jogo/model/types";
-import type { ResultadoLoteria } from "@/entities/loteria/model/types";
+import type { Aposta, ResultadoLoteria } from "@/entities/loteria/model/types";
 
 type ConcursoCardProps = {
   bolao: Bolao;
   jogos: Jogo[];
   ultimoResultado: ResultadoLoteria | null;
   avisosAbertos: number;
+  /** Cotas de quem continua no próximo concurso. */
+  cotasAtivas: number;
+  apostas: Aposta[];
   conferenciaDisponivel: boolean;
   historicoSemResultado: boolean;
 };
@@ -30,6 +33,8 @@ export function ConcursoCard({
   jogos,
   ultimoResultado,
   avisosAbertos,
+  cotasAtivas,
+  apostas,
   conferenciaDisponivel,
   historicoSemResultado,
 }: ConcursoCardProps) {
@@ -123,6 +128,9 @@ export function ConcursoCard({
             saldo={bolao.saldo}
             jogosPorFazer={jogos.filter((jogo) => jogo.ativo && jogo.valor_pago === null).length}
             avisosAbertos={avisosAbertos}
+            cotaBase={bolao.cota_base}
+            cotasAtivas={cotasAtivas}
+            apostas={apostas}
           />
         ) : null}
       </div>

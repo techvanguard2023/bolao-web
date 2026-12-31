@@ -30,6 +30,8 @@ export type EncerrarConcursoInput = {
   concurso: number;
   proximo_concurso: number;
   copiar_jogos: boolean;
+  /** Valor da cota a partir do próximo concurso. */
+  cota_base: number;
 };
 
 export type ConferenciaConcurso = {

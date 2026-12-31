@@ -80,6 +80,11 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
           jogos={jogos}
           ultimoResultado={resultado}
           avisosAbertos={pendentes.length}
+          cotasAtivas={participantes.reduce(
+            (soma, { ativo, quantidade_cotas }) => soma + (ativo ? quantidade_cotas : 0),
+            0,
+          )}
+          apostas={apostas}
           conferenciaDisponivel={apostas.length > 0}
           historicoSemResultado={historico.slice(0, 5).some((item) => item.resultado === null)}
         />

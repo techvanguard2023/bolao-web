@@ -15,7 +15,10 @@ import {
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { formatarMoeda } from "@/shared/lib/formatar-moeda";
+import type { Aposta } from "@/entities/loteria/model/types";
+import { preverConcurso } from "../model/prever-concurso";
 import { useManageConcurso } from "../model/use-manage-concurso";
+import { PrevisaoDoConcurso } from "./previsao-do-concurso";
 
 type NovoConcursoDialogProps = {
   bolaoId: number;
@@ -25,6 +28,9 @@ type NovoConcursoDialogProps = {
   saldo: number;
   jogosPorFazer: number;
   avisosAbertos: number;
+  cotaBase: number;
+  cotasAtivas: number;
+  apostas: Aposta[];
 };
 
 export function NovoConcursoDialog({
@@ -35,14 +41,19 @@ export function NovoConcursoDialog({
   saldo,
   jogosPorFazer,
   avisosAbertos,
+  cotaBase,
+  cotasAtivas,
+  apostas,
 }: NovoConcursoDialogProps) {
   const { state, encerrar } = useManageConcurso(bolaoId);
   const [aberto, setAberto] = useState(false);
   const [proximo, setProximo] = useState("");
+  const [valorCota, setValorCota] = useState("");
   const [copiarJogos, setCopiarJogos] = useState(false);
 
   function handleOpenChange(abrir: boolean): void {
     setProximo(sugestao.toString());
+    setValorCota(cotaBase.toFixed(2));
     setCopiarJogos(false);
     setAberto(abrir);
   }
@@ -53,6 +64,7 @@ export function NovoConcursoDialog({
       concurso: concursoAtual,
       proximo_concurso: Number(proximo),
       copiar_jogos: copiarJogos,
+      cota_base: Number(valorCota),
     });
     if (aberturaOk) {
       setAberto(false);
@@ -98,17 +110,36 @@ export function NovoConcursoDialog({
               reabrir nem registrar mais pagamentos nele.
             </p>
           ) : null}
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="proximo_concurso">Próximo concurso</Label>
-            <Input
-              id="proximo_concurso"
-              type="number"
-              min={concursoAtual + 1}
-              value={proximo}
-              onChange={(event) => setProximo(event.target.value)}
-              required
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex min-w-0 flex-col gap-2">
+              <Label htmlFor="proximo_concurso">Próximo concurso</Label>
+              <Input
+                id="proximo_concurso"
+                type="number"
+                min={concursoAtual + 1}
+                value={proximo}
+                onChange={(event) => setProximo(event.target.value)}
+                required
+              />
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <Label htmlFor="valor_da_cota">Valor da cota (R$)</Label>
+              <Input
+                id="valor_da_cota"
+                type="number"
+                min={apostas[0]?.valor ?? 0.01}
+                step="0.01"
+                value={valorCota}
+                onChange={(event) => setValorCota(event.target.value)}
+                required
+              />
+            </div>
           </div>
+          {cotasAtivas > 0 && Number(valorCota) > 0 ? (
+            <PrevisaoDoConcurso
+              previsao={preverConcurso({ valorCota: Number(valorCota), cotas: cotasAtivas, saldo, apostas })}
+            />
+          ) : null}
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
