@@ -12,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/shared/ui/dialog";
+import { ConfirmarExclusaoDialog } from "@/shared/ui/confirmar-exclusao-dialog";
 import { Input } from "@/shared/ui/input";
 import type { Bolao } from "@/entities/bolao/model/types";
 import type { GrupoWhatsapp } from "@/entities/whatsapp/model/types";
@@ -52,10 +53,10 @@ export function VincularGrupoDialog({ bolao }: { bolao: Bolao }) {
     }
   }
 
-  async function handleDesvincular(): Promise<void> {
-    if (await desvincular()) {
-      setAberto(false);
-    }
+  async function handleDesvincular(): Promise<boolean> {
+    const ok = (await desvincular()) !== null;
+    if (ok) setAberto(false);
+    return ok;
   }
 
   return (
@@ -129,9 +130,17 @@ export function VincularGrupoDialog({ bolao }: { bolao: Bolao }) {
 
         <DialogFooter>
           {vinculado ? (
-            <Button variant="outline" onClick={handleDesvincular} disabled={carregando}>
-              Desvincular
-            </Button>
+            <ConfirmarExclusaoDialog
+              titulo="Desvincular o grupo deste bolão?"
+              descricao={`O robô deixa de atender este bolão em "${bolao.whatsapp_group_name ?? "WhatsApp"}". O grupo continua existindo, e você pode vincular de novo depois.`}
+              acao="Desvincular grupo"
+              erro={state.status === "error" ? state.error : null}
+              onConfirmar={handleDesvincular}
+            >
+              <Button variant="outline" disabled={carregando}>
+                Desvincular
+              </Button>
+            </ConfirmarExclusaoDialog>
           ) : null}
           {grupos && grupos.length > 0 ? (
             <Button

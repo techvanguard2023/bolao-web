@@ -2,6 +2,7 @@
 
 import { Check, X } from "lucide-react";
 import { Button } from "@/shared/ui/button";
+import { ConfirmarExclusaoDialog } from "@/shared/ui/confirmar-exclusao-dialog";
 import { formatarMoeda } from "@/shared/lib/formatar-moeda";
 import type { Cota, PagamentoPendente } from "@/entities/cota/model/types";
 import { useRegisterCota } from "../model/use-register-cota";
@@ -54,16 +55,23 @@ export function PagamentosPendentes({ bolaoId, pendentes, onConfirmado }: Pagame
                 <Check />
                 Confirmar
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => recusarPendente(pagamento.id)}
-                disabled={state.status === "loading"}
-                aria-label={`Recusar pagamento de ${pagamento.participante_nome}`}
+              <ConfirmarExclusaoDialog
+                titulo={`Recusar o pagamento de ${pagamento.participante_nome}?`}
+                descricao={`O aviso de ${formatarMoeda(pagamento.valor)} é apagado e não entra no arrecadado. Não dá para desfazer.`}
+                acao="Recusar pagamento"
+                erro={state.status === "error" ? state.error : null}
+                onConfirmar={() => recusarPendente(pagamento.id)}
               >
-                <X />
-                Recusar
-              </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={state.status === "loading"}
+                  aria-label={`Recusar pagamento de ${pagamento.participante_nome}`}
+                >
+                  <X />
+                  Recusar
+                </Button>
+              </ConfirmarExclusaoDialog>
             </div>
           </li>
         ))}

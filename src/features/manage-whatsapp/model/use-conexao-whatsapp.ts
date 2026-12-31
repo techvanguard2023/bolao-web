@@ -20,13 +20,15 @@ export function useConexaoWhatsapp() {
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
-  const executar = useCallback(async (method: "GET" | "POST" | "DELETE"): Promise<void> => {
+  const executar = useCallback(async (method: "GET" | "POST" | "DELETE"): Promise<boolean> => {
     try {
       const resposta = await clientFetch<ConexaoWhatsapp>("/api/whatsapp", { method });
       setConexao(method === "DELETE" ? DESCONECTADO : resposta);
       setErro(null);
+      return true;
     } catch (error) {
       setErro(error instanceof ApiError ? error.message : "Erro ao falar com o WhatsApp.");
+      return false;
     }
   }, []);
 
@@ -43,10 +45,11 @@ export function useConexaoWhatsapp() {
     return () => clearTimeout(timer);
   }, [conexao, erro, esperando, enviando, executar]);
 
-  async function enviar(method: "GET" | "POST" | "DELETE"): Promise<void> {
+  async function enviar(method: "GET" | "POST" | "DELETE"): Promise<boolean> {
     setEnviando(true);
-    await executar(method);
+    const deuCerto = await executar(method);
     setEnviando(false);
+    return deuCerto;
   }
 
   return {

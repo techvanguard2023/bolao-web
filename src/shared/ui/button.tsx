@@ -18,6 +18,8 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
+        perigo:
+          "text-destructive hover:bg-destructive/10 focus-visible:outline-destructive",
         papel:
           "bg-white text-primary hover:bg-white/90 focus-visible:outline-white",
         tinta:

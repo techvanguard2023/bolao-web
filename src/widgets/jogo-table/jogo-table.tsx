@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CheckCheck, Undo2 } from "lucide-react";
+import { CheckCheck, Trash2, Undo2 } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { SegurarParaRemover } from "@/shared/ui/segurar-para-remover";
+import { ConfirmarExclusaoDialog } from "@/shared/ui/confirmar-exclusao-dialog";
 import { getModalidade } from "@/shared/config/modalidades";
 import { cn } from "@/shared/lib/cn";
 import { formatarMoeda } from "@/shared/lib/formatar-moeda";
@@ -67,11 +67,12 @@ export function JogoTable({
     }
   }
 
-  async function handleDelete(id: number): Promise<void> {
+  async function handleDelete(id: number): Promise<boolean> {
     const ok = await deleteJogo(id);
     if (ok) {
       setJogos((current) => current.filter((item) => item.id !== id));
     }
+    return ok;
   }
 
   const carregando = state.status === "loading";
@@ -160,11 +161,23 @@ export function JogoTable({
                         </Button>
                       ) : (
                         <>
-                          <SegurarParaRemover
-                            alvo={`o jogo ${jogo.numeros}`}
-                            onRemover={() => void handleDelete(jogo.id)}
-                            disabled={carregando}
-                          />
+                          <ConfirmarExclusaoDialog
+                            titulo="Remover este jogo?"
+                            descricao={`Números: ${jogo.numeros}. O jogo sai do bolão. Não dá para desfazer.`}
+                            acao="Remover jogo"
+                            erro={state.status === "error" ? state.error : null}
+                            onConfirmar={() => handleDelete(jogo.id)}
+                          >
+                            <Button
+                              size="sm"
+                              variant="perigo"
+                              disabled={carregando}
+                              aria-label={`Remover o jogo ${jogo.numeros}`}
+                            >
+                              <Trash2 />
+                              Remover
+                            </Button>
+                          </ConfirmarExclusaoDialog>
                           <Button
                             size="sm"
                             variant="ghost"

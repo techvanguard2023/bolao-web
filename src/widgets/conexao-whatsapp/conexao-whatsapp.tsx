@@ -2,6 +2,7 @@
 
 import { CircleCheck, Loader2, Smartphone } from "lucide-react";
 import { Button } from "@/shared/ui/button";
+import { ConfirmarExclusaoDialog } from "@/shared/ui/confirmar-exclusao-dialog";
 import type { ConexaoWhatsapp as Conexao } from "@/entities/whatsapp/model/types";
 import { useConexaoWhatsapp } from "@/features/manage-whatsapp/model/use-conexao-whatsapp";
 
@@ -35,9 +36,21 @@ export function ConexaoWhatsapp() {
               {enviando ? "Reconectando..." : "Tentar reconectar"}
             </Button>
           ) : null}
-          {conexao && conexao.status !== "desconectado" ? (
-            <Button variant="outline" onClick={desconectar} disabled={enviando}>
-              {conexao.status === "conectado" ? "Desconectar" : "Cancelar"}
+          {conexao?.status === "conectado" || conexao?.status === "falhou" ? (
+            <ConfirmarExclusaoDialog
+              titulo="Desconectar o seu WhatsApp?"
+              descricao="Para escolher grupos ou importar membros de novo, será preciso ler o QR code outra vez."
+              acao="Desconectar"
+              erro={erro}
+              onConfirmar={desconectar}
+            >
+              <Button variant="outline" disabled={enviando}>
+                Desconectar
+              </Button>
+            </ConfirmarExclusaoDialog>
+          ) : conexao && conexao.status !== "desconectado" ? (
+            <Button variant="outline" onClick={() => void desconectar()} disabled={enviando}>
+              Cancelar
             </Button>
           ) : null}
         </div>
@@ -92,8 +105,8 @@ function Situacao({ conexao }: { conexao: Conexao }) {
     case "falhou":
       return (
         <p className="text-sm">
-          A conexão caiu ou o QR code expirou. Tente reconectar; se não voltar, cancele e conecte de
-          novo.
+          A conexão caiu ou o QR code expirou. Tente reconectar; se não voltar, desconecte e conecte
+          de novo.
         </p>
       );
     case "desconectado":

@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Trash2 } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { SegurarParaRemover } from "@/shared/ui/segurar-para-remover";
+import { ConfirmarExclusaoDialog } from "@/shared/ui/confirmar-exclusao-dialog";
 import { cn } from "@/shared/lib/cn";
 import { AddParticipanteForm } from "@/features/manage-participante/ui/add-participante-form";
 import { EditParticipanteDialog } from "@/features/manage-participante/ui/edit-participante-dialog";
@@ -41,11 +42,12 @@ export function ParticipanteTable({
     }
   }
 
-  async function handleDelete(id: number): Promise<void> {
+  async function handleDelete(id: number): Promise<boolean> {
     const ok = await deleteParticipante(id);
     if (ok) {
       setParticipantes((current) => current.filter((item) => item.id !== id));
     }
+    return ok;
   }
 
   const carregando = state.status === "loading";
@@ -108,11 +110,23 @@ export function ParticipanteTable({
                 >
                   {participante.ativo ? "Desativar" : "Ativar"}
                 </Button>
-                <SegurarParaRemover
-                  alvo={participante.nome}
-                  onRemover={() => void handleDelete(participante.id)}
-                  disabled={carregando}
-                />
+                <ConfirmarExclusaoDialog
+                  titulo={`Remover ${participante.nome}?`}
+                  descricao="Os pagamentos já registrados continuam no arrecadado, mas sem o nome. Avisos de pagamento ainda não confirmados são apagados. Não dá para desfazer: para só tirar a pessoa dos próximos concursos, use Desativar."
+                  acao="Remover participante"
+                  erro={state.status === "error" ? state.error : null}
+                  onConfirmar={() => handleDelete(participante.id)}
+                >
+                  <Button
+                    size="sm"
+                    variant="perigo"
+                    disabled={carregando}
+                    aria-label={`Remover ${participante.nome}`}
+                  >
+                    <Trash2 />
+                    Remover
+                  </Button>
+                </ConfirmarExclusaoDialog>
               </div>
             </li>
           ))}
