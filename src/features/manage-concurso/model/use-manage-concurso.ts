@@ -8,6 +8,7 @@ import type {
   ConferenciaConcurso,
   DefinirConcursoInput,
   EncerrarConcursoInput,
+  InformarResultadoInput,
 } from "@/entities/concurso/model/types";
 
 export type ManageConcursoState =
@@ -56,5 +57,17 @@ export function useManageConcurso(bolaoId: number) {
     );
   }
 
-  return { state, conferir, definir, encerrar };
+  function informarResultado(input: InformarResultadoInput): Promise<{ ok: true } | null> {
+    return enviar(
+      "/resultado",
+      { method: "PUT", body: JSON.stringify(input) },
+      "Erro ao salvar o resultado.",
+    );
+  }
+
+  function apagarResultado(): Promise<{ ok: true } | null> {
+    return enviar("/resultado", { method: "DELETE" }, "Erro ao apagar o resultado.");
+  }
+
+  return { state, conferir, definir, encerrar, informarResultado, apagarResultado };
 }

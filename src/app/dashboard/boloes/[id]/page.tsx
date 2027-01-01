@@ -86,7 +86,9 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
           )}
           apostas={apostas}
           conferenciaDisponivel={apostas.length > 0}
-          historicoSemResultado={historico.slice(0, 5).some((item) => item.resultado === null)}
+          historicoSemResultado={historico
+            .slice(0, 5)
+            .some(({ resultado }) => resultado === null || resultado.manual)}
         />
       </Faixa>
 
@@ -135,7 +137,7 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
           </TabsContent>
           <TabsContent value="jogos">
             <JogoTable
-              key={`${bolao.concurso_atual}-${bolao.resultado_atual?.concurso}`}
+              key={`${bolao.concurso_atual}-${bolao.resultado_atual?.dezenas}-${bolao.resultado_atual?.dezenas_segundo_sorteio}`}
               bolaoId={bolaoId}
               modalidade={bolao.modalidade}
               jogos={jogos}

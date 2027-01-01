@@ -34,7 +34,15 @@ export type EncerrarConcursoInput = {
   cota_base: number;
 };
 
+export type InformarResultadoInput = {
+  concurso: number;
+  dezenas: string;
+  /** Só na Dupla-Sena. */
+  dezenas_segundo_sorteio?: string;
+};
+
 export type ConferenciaConcurso = {
   concurso_atual: number | null;
+  /** Se o resultado oficial já saiu; o informado à mão não conta. */
   sorteado: boolean;
 };

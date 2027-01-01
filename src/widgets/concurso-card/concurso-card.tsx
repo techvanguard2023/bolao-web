@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RefreshCw, Trophy } from "lucide-react";
+import { RefreshCw, Trash2, Trophy } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Bola } from "@/shared/ui/bola";
+import { ConfirmarExclusaoDialog } from "@/shared/ui/confirmar-exclusao-dialog";
 import { getModalidade } from "@/shared/config/modalidades";
 import { cn } from "@/shared/lib/cn";
 import { formatarData } from "@/shared/lib/formatar-data";
 import { DefinirConcursoDialog } from "@/features/manage-concurso/ui/definir-concurso-dialog";
+import { InformarResultadoDialog } from "@/features/manage-concurso/ui/informar-resultado-dialog";
 import { NovoConcursoDialog } from "@/features/manage-concurso/ui/novo-concurso-dialog";
 import { useManageConcurso } from "@/features/manage-concurso/model/use-manage-concurso";
 import { DezenasSorteadas } from "@/entities/loteria/ui/dezenas-sorteadas";
@@ -38,23 +40,35 @@ export function ConcursoCard({
   conferenciaDisponivel,
   historicoSemResultado,
 }: ConcursoCardProps) {
-  const { state, conferir } = useManageConcurso(bolao.id);
+  const { state, conferir, apagarResultado } = useManageConcurso(bolao.id);
   const jaVerificou = useRef(false);
 
   const concurso = bolao.concurso_atual;
   const resultado = bolao.resultado_atual ?? null;
   const resumo = resumirConferencia(jogos);
-  const sorteiaMuitas = (getModalidade(bolao.modalidade)?.sorteadas ?? 0) > 8;
+  const manual = resultado?.manual === true;
+  // Guarda se já havia resultado manual na conferência: informar ou apagar depois dispensa o aviso.
+  const [esperaConferida, setEsperaConferida] = useState<boolean | null>(null);
+  const semOficialAinda = resultado === null || manual;
+  const modalidade = getModalidade(bolao.modalidade);
+  const sorteiaMuitas = (modalidade?.sorteadas ?? 0) > 8;
   const dataPrevista =
     ultimoResultado?.numero_concurso_proximo === concurso
       ? (ultimoResultado?.data_proximo_concurso ?? null)
       : null;
 
+  const antesDoSorteio = dataPrevista !== null && aindaNaoChegou(dataPrevista);
+
+  async function handleConferir(): Promise<void> {
+    setEsperaConferida(null);
+    const conferencia = await conferir();
+    setEsperaConferida(conferencia?.sorteado === false ? manual : null);
+  }
+
   useEffect(() => {
     if (jaVerificou.current) return;
     jaVerificou.current = true;
-    const sorteioPendente = dataPrevista !== null && new Date(dataPrevista) > new Date();
-    if ((resultado === null && !sorteioPendente) || historicoSemResultado) {
+    if ((semOficialAinda && !antesDoSorteio) || historicoSemResultado) {
       void conferir();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -80,7 +94,7 @@ export function ConcursoCard({
           <DezenasSorteadas resultado={resultado} size="lg" chegando={semResultadoAoAbrir} />
         ) : (
           <div className="flex flex-wrap gap-2" aria-hidden>
-            {Array.from({ length: getModalidade(bolao.modalidade)?.sorteadas ?? 0 }, (_, indice) => (
+            {Array.from({ length: modalidade?.sorteadas ?? 0 }, (_, indice) => (
               <Bola key={indice} variant="vazia" size={sorteiaMuitas ? "md" : "lg"} />
             ))}
           </div>
@@ -101,6 +115,11 @@ export function ConcursoCard({
             )}
           </p>
         ) : null}
+        {esperaConferida === manual && semOficialAinda && concurso !== null ? (
+          <p className="mt-4 max-w-[60ch] font-medium" role="status">
+            {descreverEspera(concurso, antesDoSorteio ? dataPrevista : null, manual, modalidade?.volante != null)}
+          </p>
+        ) : null}
         {state.status === "error" ? (
           <p className="mt-4 text-sm font-medium" role="alert">
             {state.error}
@@ -108,16 +127,40 @@ export function ConcursoCard({
         ) : null}
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {resultado === null ? (
+      <div className="flex flex-wrap gap-2 lg:max-w-sm lg:justify-end">
+        {semOficialAinda ? (
           <Button
             variant="tinta"
-            onClick={() => void conferir()}
+            onClick={() => void handleConferir()}
             disabled={state.status === "loading"}
           >
             <RefreshCw className={cn(state.status === "loading" && "animate-spin")} />
             {state.status === "loading" ? "Conferindo..." : "Conferir resultado"}
           </Button>
+        ) : null}
+        {semOficialAinda && !antesDoSorteio && concurso !== null && modalidade?.volante ? (
+          <InformarResultadoDialog
+            bolaoId={bolao.id}
+            concurso={concurso}
+            volante={modalidade.volante}
+            sorteadas={modalidade.sorteadas}
+            doisSorteios={modalidade.value === "duplasena"}
+            informado={resultado}
+          />
+        ) : null}
+        {manual ? (
+          <ConfirmarExclusaoDialog
+            titulo="Apagar o resultado informado?"
+            descricao="Os jogos voltam a ficar sem conferência até sair o resultado da Caixa ou você informar outro."
+            acao="Apagar resultado"
+            erro={state.status === "error" ? state.error : null}
+            onConfirmar={async () => (await apagarResultado()) !== null}
+          >
+            <Button variant="tinta">
+              <Trash2 />
+              Apagar resultado
+            </Button>
+          </ConfirmarExclusaoDialog>
         ) : null}
         {concurso !== null ? (
           <NovoConcursoDialog
@@ -139,10 +182,34 @@ export function ConcursoCard({
 }
 
 function descreverSituacao(resultado: ResultadoLoteria | null, dataPrevista: string | null): string {
+  if (resultado?.manual) {
+    return "Resultado informado por você, ainda sem o oficial da Caixa";
+  }
   if (resultado) {
     return resultado.data_apuracao
       ? `Sorteado em ${formatarData(resultado.data_apuracao)}`
       : "Sorteado";
   }
   return dataPrevista ? `Sorteio em ${formatarData(dataPrevista)}` : "Aguardando sorteio";
+}
+
+function descreverEspera(
+  concurso: number,
+  dataPrevista: string | null,
+  manual: boolean,
+  aceitaManual: boolean,
+): string {
+  if (dataPrevista) {
+    return `O concurso ${concurso} ainda não foi sorteado. O sorteio está marcado para ${formatarData(dataPrevista)}.`;
+  }
+  const aviso = `A Caixa ainda não publicou o resultado do concurso ${concurso}.`;
+  if (manual) return `${aviso} Os jogos continuam conferidos com o que você informou.`;
+  return aceitaManual
+    ? `${aviso} Tente de novo mais tarde ou informe os números sorteados.`
+    : `${aviso} Tente de novo mais tarde.`;
+}
+
+/** A API manda as datas ao meio-dia de Brasília; o sorteio pode ser a qualquer hora desse dia. */
+function aindaNaoChegou(data: string): boolean {
+  return new Date(data).getTime() - 12 * 60 * 60 * 1000 > Date.now();
 }

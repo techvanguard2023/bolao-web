@@ -6,6 +6,8 @@ export type Aposta = {
 export type ResultadoLoteria = {
   modalidade: string;
   concurso: number;
+  /** Digitado pelo organizador enquanto a Caixa não publica; só nos resultados de um bolão. */
+  manual?: boolean;
   data_apuracao: string | null;
   dezenas: string[];
   dezenas_segundo_sorteio: string[] | null;

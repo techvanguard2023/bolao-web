@@ -4,6 +4,7 @@ import type {
   ConferenciaConcurso,
   DefinirConcursoInput,
   EncerrarConcursoInput,
+  InformarResultadoInput,
 } from "../model/types";
 
 export function listConcursosEncerrados(bolaoId: number): Promise<ConcursoEncerrado[]> {
@@ -22,6 +23,17 @@ export function definirConcurso(
 
 export function conferirConcurso(bolaoId: number): Promise<ConferenciaConcurso> {
   return apiFetch<ConferenciaConcurso>(`/boloes/${bolaoId}/concurso/conferir`, { method: "POST" });
+}
+
+export function informarResultado(bolaoId: number, input: InformarResultadoInput): Promise<void> {
+  return apiFetch<void>(`/boloes/${bolaoId}/concurso/resultado`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+export function apagarResultado(bolaoId: number): Promise<void> {
+  return apiFetch<void>(`/boloes/${bolaoId}/concurso/resultado`, { method: "DELETE" });
 }
 
 export function encerrarConcurso(
