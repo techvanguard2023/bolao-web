@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#066a42" />
+    <title>Sem internet - Bolão Web</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; padding: 2rem; background: #066a42; color: #fff; font-family: system-ui, sans-serif; text-align: center; }
+      svg { width: 5rem; height: 5rem; }
+      h1 { margin: 1.5rem 0 0.5rem; font-size: 1.75rem; line-height: 1.15; }
+      p { margin: 0 0 1.75rem; max-width: 24rem; line-height: 1.5; }
+      button { height: 3rem; padding: 0 1.75rem; border: 0; border-radius: 999px; background: #fff; color: #066a42; font: 600 1rem system-ui, sans-serif; cursor: pointer; }
+      button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <svg viewBox="4 4 24 24" aria-hidden="true">
+      <g fill="#fff" fill-opacity=".45">
+        <circle cx="9" cy="9" r="2.6" /><circle cx="16" cy="9" r="2.6" /><circle cx="9" cy="16" r="2.6" />
+        <circle cx="23" cy="16" r="2.6" /><circle cx="16" cy="23" r="2.6" /><circle cx="23" cy="23" r="2.6" />
+      </g>
+      <g fill="#ffcb29">
+        <circle cx="23" cy="9" r="3.4" /><circle cx="16" cy="16" r="3.4" /><circle cx="9" cy="23" r="3.4" />
+      </g>
+    </svg>
+    <h1>Você está sem internet</h1>
+    <p>O bolão precisa de conexão para mostrar o dinheiro e os resultados certos. A página volta sozinha quando a internet voltar.</p>
+    <button type="button" onclick="location.reload()">Tentar de novo</button>
+    <script>
+      addEventListener("online", () => location.reload());
+    </script>
+  </body>
+</html>

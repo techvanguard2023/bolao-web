@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Gabarito } from "next/font/google";
 import type { ReactNode } from "react";
+import { RegistrarServiceWorker } from "@/features/instalar-app/ui/registrar-service-worker";
+import { COR_DO_TEMA } from "@/shared/config/constants";
 import "./globals.css";
 
 const fonteTexto = Figtree({ subsets: ["latin"], variable: "--fonte-texto" });
@@ -9,12 +11,22 @@ const fonteTitulo = Gabarito({ subsets: ["latin"], variable: "--fonte-titulo" })
 export const metadata: Metadata = {
   title: "Bolão Web",
   description: "Gestão de bolões de loteria (Mega-Sena e demais modalidades da Caixa)",
+  // No iPhone o site passa por baixo da barra de status; o globals.css reserva o espaço.
+  appleWebApp: { capable: true, title: "Bolão", statusBarStyle: "black-translucent" },
+};
+
+export const viewport: Viewport = {
+  themeColor: COR_DO_TEMA,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" className={`${fonteTexto.variable} ${fonteTitulo.variable}`}>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {children}
+        <RegistrarServiceWorker />
+      </body>
     </html>
   );
 }

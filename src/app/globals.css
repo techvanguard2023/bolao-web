@@ -106,6 +106,17 @@ html:has([data-tema="federal"]),
   body {
     @apply bg-background font-sans text-foreground;
     font-feature-settings: "tnum";
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /* App instalado no iPhone: fundo da hora e da bateria, também ao rolar a página. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 45;
+    height: env(safe-area-inset-top);
+    background: hsl(var(--primary));
   }
 
   h1,
@@ -130,7 +141,16 @@ html:has([data-tema="federal"]),
 
 @layer components {
   .conteudo {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+    --margem: 1rem;
+    @apply mx-auto w-full max-w-6xl;
+    padding-left: max(var(--margem), env(safe-area-inset-left));
+    padding-right: max(var(--margem), env(safe-area-inset-right));
+  }
+
+  @media (min-width: 640px) {
+    .conteudo {
+      --margem: 1.5rem;
+    }
   }
 
   .painel {

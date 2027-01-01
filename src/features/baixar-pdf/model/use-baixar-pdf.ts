@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { abertoComoApp, ehIos } from "@/shared/lib/aparelho";
 import { ApiError, extractErrorMessage, lerCorpo } from "@/shared/api/api-error";
 
 export type Relatorio = "historico" | "jogos" | "pagamentos" | "participantes";
@@ -26,7 +27,7 @@ export function useBaixarPdf(bolaoId: number, relatorio: Relatorio) {
         );
       }
       const nome = /filename="?([^";]+)/.exec(response.headers.get("Content-Disposition") ?? "")?.[1];
-      salvarArquivo(await response.blob(), nome ?? `${relatorio}.pdf`);
+      await entregarArquivo(await response.blob(), nome ?? `${relatorio}.pdf`);
       setState({ status: "idle" });
     } catch (error) {
       setState({
@@ -40,6 +41,23 @@ export function useBaixarPdf(bolaoId: number, relatorio: Relatorio) {
   }
 
   return { state, baixar };
+}
+
+/** O app instalado no iPhone não tem onde mostrar downloads: lá, abre o menu Compartilhar. */
+async function entregarArquivo(conteudo: Blob, nome: string): Promise<void> {
+  const dados = { files: [new File([conteudo], nome, { type: "application/pdf" })] };
+
+  if (ehIos() && abertoComoApp() && navigator.canShare?.(dados)) {
+    try {
+      await navigator.share(dados);
+      return;
+    } catch (error) {
+      // Fechar o menu é uma escolha. Outro erro (o PDF demorou e o toque expirou) cai no download comum.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
+  }
+
+  salvarArquivo(conteudo, nome);
 }
 
 function salvarArquivo(arquivo: Blob, nome: string): void {

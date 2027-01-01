@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoutButton } from "@/features/auth-logout/ui/logout-button";
+import { InstalarAppButton } from "@/features/instalar-app/ui/instalar-app-button";
 import type { User } from "@/entities/user/model/types";
 import { Marca } from "@/shared/ui/marca";
 import { NavPrincipal } from "./nav-principal";
@@ -30,6 +31,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           <NavPrincipal />
           <div className="flex min-w-0 items-center gap-3">
             <p className="hidden max-w-40 truncate text-sm font-medium md:block">{user.name}</p>
+            <InstalarAppButton />
             <LogoutButton />
           </div>
         </div>
