@@ -5,6 +5,7 @@ import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/lib/cn";
 import { formatarData } from "@/shared/lib/formatar-data";
 import { formatarMoeda } from "@/shared/lib/formatar-moeda";
+import { BaixarPdfButton } from "@/features/baixar-pdf/ui/baixar-pdf-button";
 import { QuantidadeCotasForm } from "@/features/manage-participante/ui/quantidade-cotas-form";
 import { DeleteCotaDialog } from "@/features/register-cota/ui/delete-cota-dialog";
 import { EditCotaDialog } from "@/features/register-cota/ui/edit-cota-dialog";
@@ -80,15 +81,20 @@ export function CotaTable({
       />
 
       <section className="painel p-5 sm:p-6" aria-labelledby="titulo-cotas">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="titulo-cotas" className="font-titulo text-2xl font-bold">
-            Quem já pagou
-          </h2>
-          {participantes.length > 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {totalDeCotas} {totalDeCotas === 1 ? "cota" : "cotas"}, {formatarMoeda(totalDeCotas * cotaBase)}{" "}
-              no total
-            </p>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="titulo-cotas" className="font-titulo text-2xl font-bold">
+              Quem já pagou
+            </h2>
+            {participantes.length > 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {totalDeCotas} {totalDeCotas === 1 ? "cota" : "cotas"}, {formatarMoeda(totalDeCotas * cotaBase)}{" "}
+                no total
+              </p>
+            ) : null}
+          </div>
+          {participantes.length > 0 || cotas.length > 0 ? (
+            <BaixarPdfButton bolaoId={bolaoId} relatorio="pagamentos" descricao="das cotas e pagamentos" />
           ) : null}
         </div>
         {participantes.length === 0 ? (

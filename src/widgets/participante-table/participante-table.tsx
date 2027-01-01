@@ -6,6 +6,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { ConfirmarExclusaoDialog } from "@/shared/ui/confirmar-exclusao-dialog";
 import { cn } from "@/shared/lib/cn";
+import { BaixarPdfButton } from "@/features/baixar-pdf/ui/baixar-pdf-button";
 import { AddParticipanteForm } from "@/features/manage-participante/ui/add-participante-form";
 import { EditParticipanteDialog } from "@/features/manage-participante/ui/edit-participante-dialog";
 import { ImportarMembrosDialog } from "@/features/manage-whatsapp/ui/importar-membros-dialog";
@@ -60,12 +61,17 @@ export function ParticipanteTable({
             ? "Participantes"
             : `${participantes.length} ${participantes.length === 1 ? "participante" : "participantes"}`}
         </h2>
-        {temGrupo ? (
-          <ImportarMembrosDialog
-            bolaoId={bolaoId}
-            onImported={(novos) => setParticipantes((current) => [...current, ...novos])}
-          />
-        ) : null}
+        <div className="flex flex-wrap items-start gap-2">
+          {participantes.length > 0 ? (
+            <BaixarPdfButton bolaoId={bolaoId} relatorio="participantes" descricao="dos participantes" />
+          ) : null}
+          {temGrupo ? (
+            <ImportarMembrosDialog
+              bolaoId={bolaoId}
+              onImported={(novos) => setParticipantes((current) => [...current, ...novos])}
+            />
+          ) : null}
+        </div>
       </div>
 
       <AddParticipanteForm bolaoId={bolaoId} onCreated={handleCreated} />

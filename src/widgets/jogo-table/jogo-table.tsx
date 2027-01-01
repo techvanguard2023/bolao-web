@@ -8,6 +8,7 @@ import { ConfirmarExclusaoDialog } from "@/shared/ui/confirmar-exclusao-dialog";
 import { getModalidade } from "@/shared/config/modalidades";
 import { cn } from "@/shared/lib/cn";
 import { formatarMoeda } from "@/shared/lib/formatar-moeda";
+import { BaixarPdfButton } from "@/features/baixar-pdf/ui/baixar-pdf-button";
 import { AddJogoForm } from "@/features/manage-jogo/ui/add-jogo-form";
 import { GerarJogosForm } from "@/features/manage-jogo/ui/gerar-jogos-form";
 import { MarcarFeitoDialog } from "@/features/manage-jogo/ui/marcar-feito-dialog";
@@ -118,12 +119,22 @@ export function JogoTable({
               </p>
             ) : null}
           </div>
-          {jogosPorFazer.length > 1 ? (
-            <Button variant="outline" onClick={() => void handleMarcarTodos()} disabled={carregando}>
-              <CheckCheck />
-              Marcar os {jogosPorFazer.length} como feitos
-            </Button>
-          ) : null}
+          <div className="flex flex-wrap items-start gap-2">
+            {jogos.some((jogo) => jogo.valor_pago !== null) ? (
+              <BaixarPdfButton bolaoId={bolaoId} relatorio="jogos" descricao="dos jogos feitos" />
+            ) : null}
+            {jogosPorFazer.length > 1 ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void handleMarcarTodos()}
+                disabled={carregando}
+              >
+                <CheckCheck />
+                Marcar os {jogosPorFazer.length} como feitos
+              </Button>
+            ) : null}
+          </div>
         </div>
 
         {state.status === "error" ? (

@@ -153,7 +153,7 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
             />
           </TabsContent>
           <TabsContent value="historico">
-            <HistoricoConcursos concursos={historico} />
+            <HistoricoConcursos bolaoId={bolaoId} concursos={historico} />
           </TabsContent>
         </Tabs>
       </div>

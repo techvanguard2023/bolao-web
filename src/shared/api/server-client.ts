@@ -11,6 +11,16 @@ export { SESSION_COOKIE_NAME };
  * Lê o token da sessão do cookie httpOnly e injeta o header Authorization.
  */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await chamarApi(path, init);
+  return (await lerCorpo(response)) as T;
+}
+
+/** Para respostas que não são JSON, como PDF: devolve a resposta sem ler o corpo. */
+export function apiFetchArquivo(path: string): Promise<Response> {
+  return chamarApi(path);
+}
+
+async function chamarApi(path: string, init?: RequestInit): Promise<Response> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
@@ -29,9 +39,8 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     cache: "no-store",
   });
 
-  const body = await lerCorpo(response);
-
   if (!response.ok) {
+    const body = await lerCorpo(response);
     throw new ApiError(
       extractErrorMessage(body, `O servidor não respondeu como esperado (erro ${response.status}). Tente de novo em instantes.`),
       response.status,
@@ -39,7 +48,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     );
   }
 
-  return body as T;
+  return response;
 }
 
 export async function getSessionToken(): Promise<string | undefined> {

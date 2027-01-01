@@ -3,12 +3,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatarData } from "@/shared/lib/formatar-data";
 import { formatarMoeda } from "@/shared/lib/formatar-moeda";
 import { ResumoFinanceiro } from "@/entities/bolao/ui/resumo-financeiro";
+import { BaixarPdfButton } from "@/features/baixar-pdf/ui/baixar-pdf-button";
 import { NumerosDoJogo, PontosDoJogo } from "@/entities/jogo/ui/jogo-conferido";
 import { resumirConferencia } from "@/entities/jogo/model/resumir-conferencia";
 import { DezenasSorteadas } from "@/entities/loteria/ui/dezenas-sorteadas";
 import type { ConcursoEncerrado } from "@/entities/concurso/model/types";
 
-export function HistoricoConcursos({ concursos }: { concursos: ConcursoEncerrado[] }) {
+export function HistoricoConcursos({
+  bolaoId,
+  concursos,
+}: {
+  bolaoId: number;
+  concursos: ConcursoEncerrado[];
+}) {
   if (concursos.length === 0) {
     return (
       <p className="painel px-6 py-14 text-center text-muted-foreground">
@@ -19,6 +26,12 @@ export function HistoricoConcursos({ concursos }: { concursos: ConcursoEncerrado
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-titulo text-2xl font-bold">
+          {concursos.length} {concursos.length === 1 ? "concurso encerrado" : "concursos encerrados"}
+        </h2>
+        <BaixarPdfButton bolaoId={bolaoId} relatorio="historico" descricao="do histórico" />
+      </div>
       {concursos.map((concurso, posicao) => (
         <details key={concurso.concurso} className="painel group" open={posicao === 0}>
           <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring sm:px-6 [&::-webkit-details-marker]:hidden">
