@@ -14,6 +14,7 @@ import { NovoConcursoDialog } from "@/features/manage-concurso/ui/novo-concurso-
 import { useManageConcurso } from "@/features/manage-concurso/model/use-manage-concurso";
 import { DezenasSorteadas } from "@/entities/loteria/ui/dezenas-sorteadas";
 import { resumirConferencia } from "@/entities/jogo/model/resumir-conferencia";
+import { useComemorarPremio } from "@/entities/jogo/model/use-comemorar-premio";
 import type { Bolao } from "@/entities/bolao/model/types";
 import type { Jogo } from "@/entities/jogo/model/types";
 import type { Aposta, ResultadoLoteria } from "@/entities/loteria/model/types";
@@ -47,6 +48,9 @@ export function ConcursoCard({
   const resultado = bolao.resultado_atual ?? null;
   const resumo = resumirConferencia(jogos);
   const manual = resultado?.manual === true;
+  useComemorarPremio(
+    resultado && resumo && resumo.premiados > 0 ? identificarResultado(bolao.id, resultado) : null,
+  );
   // Guarda se já havia resultado manual na conferência: informar ou apagar depois dispensa o aviso.
   const [esperaConferida, setEsperaConferida] = useState<boolean | null>(null);
   const semOficialAinda = resultado === null || manual;
@@ -179,6 +183,12 @@ export function ConcursoCard({
       </div>
     </div>
   );
+}
+
+/** Em ordem crescente, para o oficial igual ao informado à mão não contar como outro resultado. */
+function identificarResultado(bolaoId: number, resultado: ResultadoLoteria): string {
+  const sorteios = [resultado.dezenas, resultado.dezenas_segundo_sorteio ?? []];
+  return [bolaoId, resultado.concurso, ...sorteios.map((dezenas) => [...dezenas].sort().join("-"))].join(":");
 }
 
 function descreverSituacao(resultado: ResultadoLoteria | null, dataPrevista: string | null): string {
