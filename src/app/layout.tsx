@@ -18,6 +18,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: COR_DO_TEMA,
   viewportFit: "cover",
+  // Sem zoom, como em um aplicativo. O iPhone ignora parte disto; o globals.css completa.
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
