@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { anonApiFetch } from "@/shared/api/anon-client";
 import { ApiError, extractErrorMessage } from "@/shared/api/api-error";
-import { SESSION_COOKIE_NAME } from "@/shared/config/constants";
+import { SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/shared/config/constants";
 import type { User } from "@/entities/user/model/types";
 import { loginSchema } from "./login-schema";
 
@@ -39,12 +39,7 @@ export async function loginAction(
     });
 
     const cookieStore = await cookies();
-    cookieStore.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "lax",
-      path: "/",
-    });
+    cookieStore.set(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
 
     const redirectParam = formData.get("redirect");
     if (typeof redirectParam === "string" && redirectParam.startsWith("/")) {

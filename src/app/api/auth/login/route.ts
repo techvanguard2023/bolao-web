@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { anonApiFetch } from "@/shared/api/anon-client";
 import { ApiError, extractErrorMessage } from "@/shared/api/api-error";
-import { SESSION_COOKIE_NAME } from "@/shared/config/constants";
+import { SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/shared/config/constants";
 import type { User } from "@/entities/user/model/types";
 
 type LoginResponse = { user: User; token: string };
@@ -21,12 +21,7 @@ export async function POST(request: NextRequest) {
     });
 
     const cookieStore = await cookies();
-    cookieStore.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "lax",
-      path: "/",
-    });
+    cookieStore.set(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
 
     return NextResponse.json({ user });
   } catch (error) {
