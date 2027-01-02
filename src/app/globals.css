@@ -182,6 +182,90 @@ html:has([data-tema="federal"]),
       0 3px 6px -2px hsl(168 30% 9% / 0.35);
   }
 
+  /*
+   * Tela de abertura: 0 os pontos surgem, 0,25s as bolas descem a diagonal, 0,9s sobe o nome,
+   * 1,75s a bola do meio se abre e mostra a página.
+   */
+  .abertura {
+    --centro: 50% calc(50% - 2.5rem);
+    --verde: 156 89% 22%;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    color: #fff;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Crect x='5' y='5' width='36' height='36' rx='10' fill='none' stroke='white' stroke-opacity='.07' stroke-width='1.5'/%3E%3C/svg%3E")
+        var(--centro),
+      radial-gradient(circle at var(--centro), hsl(156 80% 27%), hsl(var(--verde)) 60vmax);
+    mask-image: radial-gradient(circle at var(--centro), transparent var(--furo), #000 calc(var(--furo) + 1px));
+    animation: abertura-abre 750ms var(--ease-in-out) 1750ms both;
+  }
+
+  /* A borda amarela do furo: cresce de trás da bola do meio. */
+  .abertura::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at var(--centro),
+      hsl(var(--sol)) calc(var(--furo) * 1.08 + min(10px, var(--furo))),
+      transparent calc(var(--furo) * 1.08 + min(11px, var(--furo)))
+    );
+  }
+
+  [data-abertura="vista"] .abertura {
+    display: none;
+  }
+
+  .abertura-marca {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 2.5rem);
+    width: 7.5rem;
+    height: 7.5rem;
+    margin: -3.75rem 0 0 -3.75rem;
+  }
+
+  .abertura-ponto,
+  .abertura-bola {
+    --lado: 21.67%;
+    position: absolute;
+    /* Centros em 5, 12 e 19 de 24, como no desenho da marca. */
+    left: calc((5 + 7 * var(--coluna)) / 24 * 100% - var(--lado) / 2);
+    top: calc((5 + 7 * var(--linha)) / 24 * 100% - var(--lado) / 2);
+    width: var(--lado);
+    height: var(--lado);
+    border-radius: 50%;
+  }
+
+  .abertura-ponto {
+    background: rgb(255 255 255 / 0.45);
+    animation: abertura-ponto 320ms var(--ease-out) calc(var(--ordem) * 45ms) both;
+  }
+
+  .abertura-bola {
+    --lado: 28.33%;
+    background: hsl(var(--sol));
+    animation: abertura-bola 620ms calc(250ms + var(--ordem) * 150ms) both;
+  }
+
+  .abertura-nome {
+    position: absolute;
+    inset: calc(50% + 2.25rem) 0 auto;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .abertura-nome > span {
+    animation: abertura-letra 480ms var(--ease-out) calc(900ms + var(--ordem) * 28ms) both;
+  }
+
   .janela[data-state="open"] {
     animation: janela-entra 250ms var(--ease-out);
   }
@@ -229,6 +313,63 @@ html:has([data-tema="federal"]),
 
   .janela[data-state="closed"] {
     animation: folha-sobe 260ms var(--ease-drawer) reverse forwards;
+  }
+}
+
+/* Registrada para o navegador saber animar o raio. */
+@property --furo {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@keyframes abertura-abre {
+  from {
+    --furo: 0px;
+    visibility: visible;
+  }
+  to {
+    --furo: calc(72vmax + 3rem);
+    visibility: hidden;
+  }
+}
+
+@keyframes abertura-ponto {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes abertura-bola {
+  0% {
+    opacity: 0;
+    transform: translate3d(30rem, -30rem, 0);
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  12% {
+    opacity: 1;
+  }
+  68% {
+    transform: none;
+    animation-timing-function: var(--ease-out);
+  }
+  80% {
+    transform: scale(1.16);
+    animation-timing-function: var(--ease-in-out);
+  }
+}
+
+@keyframes abertura-letra {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes abertura-some {
+  to {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -290,6 +431,16 @@ html:has([data-tema="federal"]),
 
   .janela[data-state="closed"] {
     animation-name: aparece;
+  }
+
+  .abertura {
+    animation: abertura-some 300ms ease 900ms both;
+  }
+
+  .abertura-ponto,
+  .abertura-bola,
+  .abertura-nome > span {
+    animation: aparece 300ms ease both;
   }
 
   [data-radix-popper-content-wrapper] > * {

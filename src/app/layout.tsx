@@ -3,6 +3,7 @@ import { Figtree, Gabarito } from "next/font/google";
 import type { ReactNode } from "react";
 import { RegistrarServiceWorker } from "@/features/instalar-app/ui/registrar-service-worker";
 import { COR_DO_TEMA } from "@/shared/config/constants";
+import { Abertura } from "@/shared/ui/abertura";
 import "./globals.css";
 
 const fonteTexto = Figtree({ subsets: ["latin"], variable: "--fonte-texto" });
@@ -25,8 +26,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${fonteTexto.variable} ${fonteTitulo.variable}`}>
+    // A abertura marca o <html> antes de o React assumir a página.
+    <html
+      lang="pt-BR"
+      className={`${fonteTexto.variable} ${fonteTitulo.variable}`}
+      suppressHydrationWarning
+    >
       <body className="min-h-screen antialiased">
+        <Abertura />
         {children}
         <RegistrarServiceWorker />
       </body>
