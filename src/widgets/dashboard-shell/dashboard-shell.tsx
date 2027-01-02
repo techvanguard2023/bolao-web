@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoutButton } from "@/features/auth-logout/ui/logout-button";
+import { AvisoDeAtualizacao } from "@/features/avisar-atualizacao/ui/aviso-de-atualizacao";
 import { InstalarAppButton } from "@/features/instalar-app/ui/instalar-app-button";
 import type { User } from "@/entities/user/model/types";
 import { Marca } from "@/shared/ui/marca";
@@ -37,6 +38,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
         </div>
       </header>
       <main id="conteudo">{children}</main>
+      <AvisoDeAtualizacao />
     </div>
   );
 }

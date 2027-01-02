@@ -299,6 +299,10 @@ html:has([data-tema="federal"]),
     animation: numero-marca 320ms var(--ease-out) both;
   }
 
+  .aviso-sobe {
+    animation: aviso-sobe 400ms var(--ease-drawer) both;
+  }
+
   .espera-navegacao {
     animation:
       aparece 150ms ease 150ms both,
@@ -392,6 +396,13 @@ html:has([data-tema="federal"]),
   }
 }
 
+@keyframes aviso-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
 @keyframes bola-chega {
   from {
     opacity: 0;
@@ -422,6 +433,7 @@ html:has([data-tema="federal"]),
 /* Sem deslocamento: o que muda continua aparecendo, só que parado. */
 @media (prefers-reduced-motion: reduce) {
   .janela[data-state="open"],
+  .aviso-sobe,
   .bola-chega,
   .carimbo-bate,
   .numero-marca {
