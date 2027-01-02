@@ -17,6 +17,10 @@ export type AtualizarParticipanteInput = Partial<CriarParticipanteInput> & {
   ativo?: boolean;
 };
 
+export type LinkParticipante = {
+  token: string;
+};
+
 export type SaldoParticipante = {
   total_pago: number;
   cota_base: number;

@@ -9,6 +9,7 @@ import { cn } from "@/shared/lib/cn";
 import { BaixarPdfButton } from "@/features/baixar-pdf/ui/baixar-pdf-button";
 import { AddParticipanteForm } from "@/features/manage-participante/ui/add-participante-form";
 import { EditParticipanteDialog } from "@/features/manage-participante/ui/edit-participante-dialog";
+import { LinkParticipanteDialog } from "@/features/manage-participante/ui/link-participante-dialog";
 import { ImportarMembrosDialog } from "@/features/manage-whatsapp/ui/importar-membros-dialog";
 import { useManageParticipante } from "@/features/manage-participante/model/use-manage-participante";
 import type { Participante } from "@/entities/participante/model/types";
@@ -107,6 +108,7 @@ export function ParticipanteTable({
                 </p>
               </div>
               <div className="-ml-3 flex flex-wrap items-center gap-1 sm:ml-0">
+                {participante.ativo ? <LinkParticipanteDialog participante={participante} /> : null}
                 <EditParticipanteDialog participante={participante} onUpdated={handleUpdated} />
                 <Button
                   size="sm"

@@ -13,6 +13,7 @@ import { InformarResultadoDialog } from "@/features/manage-concurso/ui/informar-
 import { NovoConcursoDialog } from "@/features/manage-concurso/ui/novo-concurso-dialog";
 import { useManageConcurso } from "@/features/manage-concurso/model/use-manage-concurso";
 import { DezenasSorteadas } from "@/entities/loteria/ui/dezenas-sorteadas";
+import { aindaNaoChegou, dataDoSorteio } from "@/entities/loteria/model/sorteio";
 import { resumirConferencia } from "@/entities/jogo/model/resumir-conferencia";
 import { useComemorarPremio } from "@/entities/jogo/model/use-comemorar-premio";
 import type { Bolao } from "@/entities/bolao/model/types";
@@ -48,18 +49,13 @@ export function ConcursoCard({
   const resultado = bolao.resultado_atual ?? null;
   const resumo = resumirConferencia(jogos);
   const manual = resultado?.manual === true;
-  useComemorarPremio(
-    resultado && resumo && resumo.premiados > 0 ? identificarResultado(bolao.id, resultado) : null,
-  );
+  useComemorarPremio(bolao.id, resultado, resumo?.premiados ?? 0);
   // Guarda se já havia resultado manual na conferência: informar ou apagar depois dispensa o aviso.
   const [esperaConferida, setEsperaConferida] = useState<boolean | null>(null);
   const semOficialAinda = resultado === null || manual;
   const modalidade = getModalidade(bolao.modalidade);
   const sorteiaMuitas = (modalidade?.sorteadas ?? 0) > 8;
-  const dataPrevista =
-    ultimoResultado?.numero_concurso_proximo === concurso
-      ? (ultimoResultado?.data_proximo_concurso ?? null)
-      : null;
+  const dataPrevista = dataDoSorteio(concurso, ultimoResultado);
 
   const antesDoSorteio = dataPrevista !== null && aindaNaoChegou(dataPrevista);
 
@@ -185,12 +181,6 @@ export function ConcursoCard({
   );
 }
 
-/** Em ordem crescente, para o oficial igual ao informado à mão não contar como outro resultado. */
-function identificarResultado(bolaoId: number, resultado: ResultadoLoteria): string {
-  const sorteios = [resultado.dezenas, resultado.dezenas_segundo_sorteio ?? []];
-  return [bolaoId, resultado.concurso, ...sorteios.map((dezenas) => [...dezenas].sort().join("-"))].join(":");
-}
-
 function descreverSituacao(resultado: ResultadoLoteria | null, dataPrevista: string | null): string {
   if (resultado?.manual) {
     return "Resultado informado por você, ainda sem o oficial da Caixa";
@@ -217,9 +207,4 @@ function descreverEspera(
   return aceitaManual
     ? `${aviso} Tente de novo mais tarde ou informe os números sorteados.`
     : `${aviso} Tente de novo mais tarde.`;
-}
-
-/** A API manda as datas ao meio-dia de Brasília; o sorteio pode ser a qualquer hora desse dia. */
-function aindaNaoChegou(data: string): boolean {
-  return new Date(data).getTime() - 12 * 60 * 60 * 1000 > Date.now();
 }

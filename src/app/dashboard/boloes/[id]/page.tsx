@@ -7,12 +7,13 @@ import { listCotas, listPagamentosPendentes } from "@/entities/cota/api/cota-api
 import { listJogos } from "@/entities/jogo/api/jogo-api";
 import { getResultadoLoteria, listApostas } from "@/entities/loteria/api/loteria-api";
 import { listConcursosEncerrados } from "@/entities/concurso/api/concurso-api";
+import { getVotacao } from "@/entities/votacao/api/votacao-api";
 import { ApiError } from "@/shared/api/api-error";
 import { Badge } from "@/shared/ui/badge";
 import { Faixa } from "@/shared/ui/faixa";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { formatarMoeda } from "@/shared/lib/formatar-moeda";
-import { labelModalidade } from "@/shared/config/modalidades";
+import { getModalidade, labelModalidade } from "@/shared/config/modalidades";
 import { VincularGrupoDialog } from "@/features/manage-whatsapp/ui/vincular-grupo-dialog";
 import { AvisoRegraDaCota } from "@/entities/bolao/ui/aviso-regra-da-cota";
 import { ResumoFinanceiro } from "@/entities/bolao/ui/resumo-financeiro";
@@ -22,6 +23,7 @@ import { ParticipanteTable } from "@/widgets/participante-table/participante-tab
 import { CotaTable } from "@/widgets/cota-table/cota-table";
 import { JogoTable } from "@/widgets/jogo-table/jogo-table";
 import { ResultadoCard } from "@/widgets/resultado-card/resultado-card";
+import { VotacaoPainel } from "@/widgets/votacao-painel/votacao-painel";
 
 type BolaoDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -41,7 +43,7 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
     throw error;
   }
 
-  const [participantes, cotas, pendentes, jogos, resultado, apostas, historico] = await Promise.all([
+  const [participantes, cotas, pendentes, jogos, resultado, apostas, historico, votacao] = await Promise.all([
     listParticipantes(bolaoId),
     listCotas(bolaoId),
     listPagamentosPendentes(bolaoId),
@@ -49,7 +51,10 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
     getResultadoLoteria(bolao.modalidade),
     listApostas(bolao.modalidade),
     listConcursosEncerrados(bolaoId),
+    getVotacao(bolaoId),
   ]);
+
+  const temVotacao = Boolean(getModalidade(bolao.modalidade)?.volante) && apostas.length > 0;
 
   return (
     <div data-tema={bolao.modalidade}>
@@ -114,6 +119,7 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
                 </Badge>
               ) : null}
             </TabsTrigger>
+            {temVotacao ? <TabsTrigger value="votacao">Votação</TabsTrigger> : null}
             <TabsTrigger value="jogos">Jogos</TabsTrigger>
             <TabsTrigger value="resultado">Resultado da Loteria</TabsTrigger>
             <TabsTrigger value="historico">Histórico</TabsTrigger>
@@ -135,6 +141,11 @@ export default async function BolaoDetailPage({ params }: BolaoDetailPageProps) 
               pendentes={pendentes}
             />
           </TabsContent>
+          {temVotacao ? (
+            <TabsContent value="votacao">
+              <VotacaoPainel key={bolao.concurso_atual} bolao={bolao} votacao={votacao} apostas={apostas} />
+            </TabsContent>
+          ) : null}
           <TabsContent value="jogos">
             <JogoTable
               key={`${bolao.concurso_atual}-${bolao.resultado_atual?.dezenas}-${bolao.resultado_atual?.dezenas_segundo_sorteio}`}
